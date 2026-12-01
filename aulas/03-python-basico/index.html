@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula 3 — Python I: Do Zero (Pyodide ao Vivo)</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.0/full/pyodide.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --py-yellow: #facc15;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --code-bg: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: text;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 26px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.94);
+      font-size: 14px;
+      color: var(--muted);
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left { font-weight: 600; color: var(--text); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--py-yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .badge.blue  { background: rgba(56, 189, 248, 0.14); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+    .badge.green { background: rgba(52, 211, 153, 0.14); color: var(--success); border-color: rgba(52, 211, 153, 0.35); }
+    .badge.amber { background: rgba(251, 191, 36, 0.14); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+    .badge.red   { background: rgba(248, 113, 113, 0.14); color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+
+    .progress-wrap { width: 100%; height: 4px; background: var(--surface); }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--py-yellow), var(--accent)); transition: width 0.25s ease; }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 40px;
+      overflow-y: auto;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      animation: fadeIn 0.2s ease;
+    }
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .kicker {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--py-yellow);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: clamp(28px, 3.8vw, 44px); line-height: 1.15; margin-bottom: 12px; font-weight: 800; }
+    h2 { font-size: clamp(23px, 2.8vw, 32px); line-height: 1.2; margin-bottom: 12px; font-weight: 700; }
+    h3 { font-size: 17px; margin-bottom: 8px; color: var(--text); }
+
+    p.lead { font-size: 17px; line-height: 1.5; color: var(--muted); margin-bottom: 16px; }
+    p, li { font-size: 15.5px; line-height: 1.52; color: #cbd5e1; }
+    ul, ol { padding-left: 20px; }
+    li + li { margin-top: 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card.highlight { border-color: rgba(250, 204, 21, 0.4); background: linear-gradient(180deg, rgba(250, 204, 21, 0.07), var(--surface)); }
+    .card.blue { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--surface)); }
+    .card.ok { border-color: rgba(52, 211, 153, 0.4); background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--surface)); }
+    .card.warn { border-color: rgba(251, 191, 36, 0.4); background: linear-gradient(180deg, rgba(251, 191, 36, 0.08), var(--surface)); }
+
+    /* Bloco interativo Python (Pyodide) */
+    .py-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+    .py-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .py-actions { display: flex; align-items: center; gap: 6px; }
+    .py-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .py-btn:hover:not(:disabled) { border-color: var(--py-yellow); color: var(--py-yellow); }
+    .py-btn.run {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    .py-btn.run:hover:not(:disabled) { background: #10b981; color: #052e16; }
+    .py-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    textarea.py-editor {
+      width: 100%;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: none;
+      outline: none;
+      resize: vertical;
+      padding: 12px 14px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.52;
+      display: block;
+      tab-size: 4;
+    }
+    textarea.py-editor:focus {
+      box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.45);
+    }
+
+    pre.py-output {
+      margin: 0;
+      padding: 10px 14px;
+      border-top: 1px dashed var(--border);
+      background: #060a14;
+      color: #34d399;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.48;
+      max-height: 185px;
+      overflow: auto;
+      white-space: pre-wrap;
+      display: none;
+    }
+    pre.py-output.has-output { display: block; }
+    pre.py-output.is-error { color: #fca5a5; }
+
+    code.inline {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--py-yellow);
+    }
+
+    .vec-visual {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .vec-cell {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .vec-cell.hit { border-color: var(--py-yellow); background: rgba(250, 204, 21, 0.1); }
+    .vec-idx { font-size: 12px; color: var(--py-yellow); font-weight: 700; margin-bottom: 4px; }
+    .vec-neg { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .vec-val { font-family: Consolas, monospace; font-size: 15px; color: var(--text); }
+
+    table.trace {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+    table.trace th, table.trace td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    table.trace th { background: var(--surface-2); color: var(--py-yellow); }
+    table.trace td { background: var(--code-bg); color: #e2e8f0; }
+    table.trace td.mono { font-family: Consolas, monospace; }
+
+    .reveal-btn {
+      margin-top: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reveal-btn:hover { background: rgba(56, 189, 248, 0.26); }
+
+    .answer-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #d1fae5;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .answer-box.shown { display: block; }
+
+    .teacher-note {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px dashed rgba(129, 140, 248, 0.5);
+      color: #e0e7ff;
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+    body.show-notes .teacher-note { display: block; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 26px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 13.5px;
+      color: var(--muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .controls { display: flex; align-items: center; gap: 10px; }
+    button.nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.nav-btn:hover:not(:disabled) { border-color: var(--py-yellow); color: var(--py-yellow); }
+    button.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.nav-btn.active-toggle { border-color: var(--accent-2); color: #c7d2fe; background: rgba(129, 140, 248, 0.16); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      main { padding: 16px; }
+      .grid-2, .grid-3, .vec-visual { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../../index.html" style="font-size:13px; margin-right:4px;">← Aulas</a>
+      <span class="badge">Aula 3 • Python I (Pyodide)</span>
+      <span>Fluência em Dados • Receita Federal</span>
+    </div>
+    <div class="topbar-right">
+      <span id="pyStatus" class="badge amber">⏳ Carregando Python no navegador...</span>
+      <span id="slideCounter" style="color:var(--text); font-weight:700;">Slide 1 / 12</span>
+    </div>
+  </header>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="kicker">Encontro 3 • 02/12/2026 • 60 minutos</div>
+      <h1>Python I — Começando do Zero</h1>
+      <p class="lead">Ambiente sem instalação, <code class="inline">print()</code>, variáveis, tipos, listas com índice <code class="inline">0</code> e <strong>comparação direta com R</strong> — tudo executável aqui nos slides!</p>
+
+      <div class="grid-3">
+        <div class="card highlight">
+          <span class="badge">00 – 15 min</span>
+          <h3 style="margin-top:10px;">1. Ambiente + R vs. Python</h3>
+          <p>Rodar <code class="inline">print()</code> sem instalar nada e mapear as diferenças de sintaxe que a FGV adora misturar.</p>
+        </div>
+        <div class="card blue">
+          <span class="badge blue">15 – 40 min</span>
+          <h3 style="margin-top:10px;">2. Variáveis, Tipos e Listas</h3>
+          <p><code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code>, <code class="inline">bool</code>, operadores (<code class="inline">//</code>, <code class="inline">%</code>, <code class="inline">**</code>) e listas com índice <code class="inline">0</code>.</p>
+        </div>
+        <div class="card ok">
+          <span class="badge green">40 – 60 min</span>
+          <h3 style="margin-top:10px;">3. Prévia RFB 2023 + Quiz</h3>
+          <p>Desmistificar <code class="inline">range(5)</code> e <code class="inline">int(x/2)</code> da <strong>Q78 do seu PDF</strong> + 3 desafios de prever a saída.</p>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Nota do professor (N):</strong> Hoje cumprimos 100% da <strong>Etapa 1 de Python</strong> da planilha dela (ambiente, <code>print()</code>, variáveis, tipos e previsão de saída) e já abrimos caminho para listas e <code>range()</code> da Q78 do PDF!
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="kicker">Checklist Python I • Abrir Ambiente e Executar</div>
+      <h2>Seu Primeiro Código Python (Zero Instalação!)</h2>
+      <p class="lead">Para estudar em casa no notebook novo, basta usar o <strong>Google Colab</strong> no navegador — e aqui na aula o Python já roda direto no slide!</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Teste agora: mude o texto e aperte <code class="inline">Ctrl + Enter</code></h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo • Pyodide</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="5" data-initial="print('Olá, Receita Federal!')&#10;print('Hoje começa a trilha de Python!')&#10;print(2 + 3 * 4)">print('Olá, Receita Federal!')
+print('Hoje começa a trilha de Python!')
+print(2 + 3 * 4)</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+
+        <div class="card blue">
+          <h3>Onde praticar em casa?</h3>
+          <ul>
+            <li><strong>Google Colab:</strong> <a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a> (entra com sua conta Google, clica em <em>Novo notebook</em> e roda com <code class="inline">Shift + Enter</code>).</li>
+            <li><strong>Aqui nos próprios slides:</strong> pode reabrir este link no navegador e testar livremente!</li>
+            <li><strong>Regra básica:</strong> texto em Python pode usar aspas simples <code class="inline">'...'</code> ou duplas <code class="inline">"..."</code>, e comentários continuam sendo <code class="inline">#</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Prática:</strong> Peça para ela alterar a mensagem do primeiro <code>print()</code> para o nome dela e executar. Isso já marca o 1º item do checklist de Python da planilha!
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="kicker">Ponte com as Aulas 1 e 2 • Anti-Pegadinha FGV</div>
+      <h2>Tabela-Guia: R vs. Python</h2>
+      <p class="lead">Você já aprendeu R — agora veja os <strong>5 pontos</strong> onde Python muda a sintaxe (e onde a banca tenta te confundir!):</p>
+
+      <div class="card">
+        <table class="trace">
+          <thead>
+            <tr><th>Conceito</th><th>Em R (Aulas 1 e 2)</th><th>Em Python (Hoje!)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Atribuir variável</td><td class="mono">x &lt;- 10</td><td class="mono">x = 10</td></tr>
+            <tr><td>Booleanos (V / F)</td><td class="mono">TRUE / FALSE</td><td class="mono">True / False</td></tr>
+            <tr><td>Sequência / Lista</td><td class="mono">c("manga", "banana")</td><td class="mono">["manga", "banana"]</td></tr>
+            <tr><td>Posição do 1º item</td><td class="mono">frutas[1]</td><td class="mono">frutas[0]</td></tr>
+            <tr><td>Criar função</td><td class="mono">f &lt;- function(x) { ... }</td><td class="mono">def f(x):</td></tr>
+            <tr><td>Potência / Resto</td><td class="mono">2 ^ 3 &nbsp;|&nbsp; 7 %% 2</td><td class="mono">2 ** 3 &nbsp;|&nbsp; 7 % 2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Lembrete de prova:</strong> Comente que na Q76 (da manga) que ela já resolveu, a FGV colocou justamente <code>def</code> e <code>["manga", ...]</code> nas alternativas erradas de R! Saber essa tabela vale pontos nas duas linguagens.
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="kicker">Checklist Python I • Variáveis e print()</div>
+      <h2>1. Variáveis e Impressão com <code class="inline">print()</code></h2>
+      <p class="lead">Em Python, guardamos valores com <code class="inline">=</code>. E para mostrar resultados na tela, usamos <code class="inline">print()</code>.</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Teste ao vivo (edite os valores!)</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo • Ctrl + Enter</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="9" data-initial="nome = &quot;Gisele&quot;&#10;acertos = 8&#10;total = 10&#10;taxa = acertos / total * 100&#10;&#10;print(nome)&#10;print(&quot;Acertos:&quot;, acertos)&#10;print(f&quot;{nome} acertou {taxa}% da prova!&quot;)">nome = "Gisele"
+acertos = 8
+total = 10
+taxa = acertos / total * 100
+
+print(nome)
+print("Acertos:", acertos)
+print(f"{nome} acertou {taxa}% da prova!")</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Regras de nomes (iguais ao R!)</h3>
+          <ul>
+            <li>Python também é <strong>case-sensitive</strong>: <code class="inline">nome</code> ≠ <code class="inline">Nome</code>.</li>
+            <li>Não pode começar com número (<code class="inline">1nota</code> dá erro) nem ter espaço (<code class="inline">nota final</code> dá erro).</li>
+            <li>Padrão recomendado: tudo minúsculo com underline (<code class="inline">nota_final</code>).</li>
+            <li><strong>f-string</strong> (<code class="inline">f"..."</code>): coloca variáveis dentro de chaves <code class="inline">{ }</code> no meio do texto.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Teste rápido:</strong> Peça para ela trocar <code>acertos = 8</code> para <code>acertos = 9</code> e rodar de novo.
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="kicker">Checklist Python I • Tipos de Dados</div>
+      <h2>2. Os 4 Tipos Básicos e a Função <code class="inline">type()</code></h2>
+      <p class="lead">Em Python, você não precisa declarar o tipo antes — ele descobre sozinho pelo valor que você guarda.</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Descubra o tipo de cada valor ao vivo</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo • type()</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="9" data-initial="idade = 30          # inteiro (int)&#10;nota = 8.5          # decimal (float)&#10;cargo = &quot;Auditora&quot;  # texto (str)&#10;aprovada = True     # booleano (bool)&#10;&#10;print(type(idade))&#10;print(type(nota))&#10;print(type(cargo))&#10;print(type(aprovada))">idade = 30          # inteiro (int)
+nota = 8.5          # decimal (float)
+cargo = "Auditora"  # texto (str)
+aprovada = True     # booleano (bool)
+
+print(type(idade))
+print(type(nota))
+print(type(cargo))
+print(type(aprovada))</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+
+        <div class="card warn">
+          <span class="badge amber">Atenção na Prova</span>
+          <h3 style="margin-top:10px;">3 detalhes que derrubam iniciante</h3>
+          <ul>
+            <li><strong>Número entre aspas vira texto (<code class="inline">str</code>):</strong> <code class="inline">"10"</code> NÃO é igual a <code class="inline">10</code>!</li>
+            <li><strong>Decimal usa ponto:</strong> <code class="inline">8.5</code> (se escrever <code class="inline">8,5</code>, Python acha que são dois números separados!).</li>
+            <li><strong>Booleano tem só a 1ª maiúscula:</strong> <code class="inline">True</code> e <code class="inline">False</code> (<code class="inline">TRUE</code> ou <code class="inline">true</code> dão erro em Python!).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Experimento:</strong> Peça para ela trocar <code>True</code> por <code>TRUE</code> (jeito do R) e rodar para ver o <code>NameError</code> acontecer!
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="kicker">Operadores Aritméticos • Clássicos de Concurso</div>
+      <h2>3. Contas em Python: <code class="inline">/</code> vs. <code class="inline">//</code>, <code class="inline">%</code> e <code class="inline">**</code></h2>
+      <p class="lead">Três operadores em Python merecem atenção especial porque aparecem o tempo todo em questões da FGV:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Resumo dos operadores</h3>
+          <table class="trace">
+            <thead>
+              <tr><th>Operador</th><th>O que faz</th><th>Exemplo → Saída</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">/</td><td>Divisão real (sempre <code class="inline">float</code>)</td><td class="mono">10 / 2 → 5.0</td></tr>
+              <tr><td class="mono">//</td><td>Divisão inteira (descarta decimal)</td><td class="mono">7 // 2 → 3</td></tr>
+              <tr><td class="mono">%</td><td>Resto da divisão (módulo)</td><td class="mono">7 % 2 → 1</td></tr>
+              <tr><td class="mono">**</td><td>Potência (elevado a)</td><td class="mono">2 ** 3 → 8</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card highlight">
+          <h3>Rode e preveja os resultados</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="8" data-initial="print(&quot;10 / 2  =&quot;, 10 / 2)&#10;print(&quot;7 / 2   =&quot;, 7 / 2)&#10;print(&quot;7 // 2  =&quot;, 7 // 2)&#10;print(&quot;7 % 2   =&quot;, 7 % 2)&#10;print(&quot;2 ** 3  =&quot;, 2 ** 3)&#10;print(&quot;int(7/2)=&quot;, int(7 / 2))">print("10 / 2  =", 10 / 2)
+print("7 / 2   =", 7 / 2)
+print("7 // 2  =", 7 // 2)
+print("7 % 2   =", 7 % 2)
+print("2 ** 3  =", 2 ** 3)
+print("int(7/2)=", int(7 / 2))</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Gancho com a Q78:</strong> Note a última linha <code>int(7 / 2)</code> — na Q78 do PDF aparece exatamente <code>int(a/2)</code>, que trunca a parte decimal virando inteiro!
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="kicker">Pegadinha Clássica de Prova</div>
+      <h2>4. Texto vs. Número com <code class="inline">+</code> e <code class="inline">*</code></h2>
+      <p class="lead">Em Python, o mesmo símbolo <code class="inline">+</code> faz coisas totalmente diferentes dependendo do tipo do dado!</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Teste a diferença ao vivo</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="9" data-initial="print(10 + 5)              # soma numeros&#10;print(&quot;10&quot; + &quot;5&quot;)          # gruda textos!&#10;print(&quot;Oi &quot; * 3)           # repete texto!&#10;&#10;# Convertendo texto para numero antes de somar:&#10;a = &quot;10&quot;&#10;b = &quot;5&quot;&#10;print(int(a) + int(b))">print(10 + 5)              # soma numeros
+print("10" + "5")          # gruda textos!
+print("Oi " * 3)           # repete texto!
+
+# Convertendo texto para numero antes de somar:
+a = "10"
+b = "5"
+print(int(a) + int(b))</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Conversão de tipos (<code class="inline">casting</code>)</h3>
+          <ul>
+            <li><code class="inline">int("10")</code> → transforma texto em inteiro <code class="inline">10</code>.</li>
+            <li><code class="inline">float("8.5")</code> → transforma texto em decimal <code class="inline">8.5</code>.</li>
+            <li><code class="inline">str(10)</code> → transforma número em texto <code class="inline">"10"</code>.</li>
+            <li><strong>Erro famoso:</strong> tentar somar texto com número (<code class="inline">"10" + 5</code>) gera <code class="inline">TypeError</code>!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Pergunta antes de rodar:</strong> "O que vai imprimir em <code>"10" + "5"</code>?" — ajuda a fixar que aspas = texto!
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="kicker">Ponte para Python II • Listas e Índice 0</div>
+      <h2>5. Listas <code class="inline">[ ]</code> — A Contagem Começa no <code class="inline">0</code>!</h2>
+      <p class="lead">Em Python, listas são criadas com colchetes <code class="inline">[ ]</code> e o primeiro elemento está sempre na posição <code class="inline">0</code>.</p>
+
+      <div class="card">
+        <div class="vec-visual">
+          <div class="vec-cell hit">
+            <div class="vec-idx">Índice [0]</div>
+            <div class="vec-val">"manga"</div>
+            <div class="vec-neg">ou [-4]</div>
+          </div>
+          <div class="vec-cell">
+            <div class="vec-idx">Índice [1]</div>
+            <div class="vec-val">"banana"</div>
+            <div class="vec-neg">ou [-3]</div>
+          </div>
+          <div class="vec-cell">
+            <div class="vec-idx">Índice [2]</div>
+            <div class="vec-val">"pera"</div>
+            <div class="vec-neg">ou [-2]</div>
+          </div>
+          <div class="vec-cell hit">
+            <div class="vec-idx">Índice [3]</div>
+            <div class="vec-val">"laranja"</div>
+            <div class="vec-neg">ou [-1] (último!)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Teste posições positivas e negativas</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="7" data-initial="frutas = [&quot;manga&quot;, &quot;banana&quot;, &quot;pera&quot;, &quot;laranja&quot;]&#10;print(&quot;Primeiro:&quot;, frutas[0])&#10;print(&quot;Segundo :&quot;, frutas[1])&#10;print(&quot;Ultimo  :&quot;, frutas[-1])&#10;print(&quot;Total   :&quot;, len(frutas))">frutas = ["manga", "banana", "pera", "laranja"]
+print("Primeiro:", frutas[0])
+print("Segundo :", frutas[1])
+print("Ultimo  :", frutas[-1])
+print("Total   :", len(frutas))</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+
+        <div class="card warn">
+          <span class="badge amber">Diferença Mortal: R vs. Python</span>
+          <h3 style="margin-top:10px;">Cuidado com o <code class="inline">-1</code>!</h3>
+          <ul>
+            <li>Em <strong>Python</strong>: <code class="inline">frutas[-1]</code> pega o <strong>último item</strong> (<code class="inline">"laranja"</code>).</li>
+            <li>Em <strong>R</strong>: <code class="inline">frutas[-1]</code> <strong>remove</strong> o primeiro item!</li>
+            <li>Tamanho: em Python é <code class="inline">len(frutas)</code>; em R era <code class="inline">length(frutas)</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Dica:</strong> Reaproveitar as mesmas frutas da Q76 torna a comparação R vs. Python super intuitiva para ela!
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <div class="kicker">Prévia da Q78 do Seu PDF • Auditor-Fiscal RFB 2023 (pág. 137)</div>
+      <h2>Desmistificando a Q78 de Python (Sem Assustar!)</h2>
+      <p class="lead">A Q78 do PDF tem <code class="inline">class</code> e <code class="inline">lambda</code> (veremos na Aula 4), mas a <strong>conta central</strong> dela você já consegue ler hoje!</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>A lógica da Q78 simplificada (rode ao vivo!)</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo • Q78 simplificada</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="7" data-initial="x = 128&#10;for k in range(5):&#10;    print(f&quot;{k + 1}o numero:&quot;, x)&#10;    x = x - int(x / 2)">x = 128
+for k in range(5):
+    print(f"{k + 1}o numero:", x)
+    x = x - int(x / 2)</textarea>
+            <pre class="py-output"></pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar gabarito da Q78</button>
+          <div class="answer-box">
+            <strong>Gabarito Q78 (pág. 138): C (16)</strong>.<br>
+            Os 5 números exibidos são <code class="inline">128, 64, 32, 16, 8</code>. A questão pediu o <strong>quarto</strong> número exibido → <strong>16</strong>!
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2 conceitos novos que aparecem aqui</h3>
+          <ul>
+            <li><strong><code class="inline">range(5)</code>:</strong> gera 5 repetições (<code class="inline">k = 0, 1, 2, 3, 4</code>).</li>
+            <li><strong>Indentação (espaços):</strong> em Python não há chaves <code class="inline">{ }</code> — o que está recuado com 4 espaços pertence ao <code class="inline">for</code>!</li>
+            <li><strong><code class="inline">x - int(x / 2)</code>:</strong> tira metade de <code class="inline">x</code> a cada volta (<code class="inline">128 → 64 → 32 → 16 → 8</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Condução:</strong> Não precisa explicar <code>__iter__</code>/<code>__next__</code> hoje — o objetivo aqui é ela perder o medo da Q78 do PDF e ver que a matemática por trás é super simples!
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide">
+      <div class="kicker">Treino de Concurso • Interpretação de Código</div>
+      <h2>Desafio: Preveja a Saída Antes de Rodar!</h2>
+      <p class="lead">Responda em voz alta o que cada bloco vai imprimir — depois clique em <strong>▶ Executar Python</strong> para conferir.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Questão 1 (Tipos)</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Q1</span>
+              <div class="py-actions"><button class="py-btn run" onclick="runPy(this)">▶ Rodar</button></div>
+            </div>
+            <textarea class="py-editor" rows="5" data-initial="a = &quot;20&quot;&#10;b = &quot;5&quot;&#10;print(a + b)&#10;print(int(a) + int(b))">a = "20"
+b = "5"
+print(a + b)
+print(int(a) + int(b))</textarea>
+            <pre class="py-output"></pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar resposta</button>
+          <div class="answer-box"><strong>205</strong> na 1ª linha (texto) e <strong>25</strong> na 2ª (inteiros).</div>
+        </div>
+
+        <div class="card">
+          <h3>Questão 2 (Operadores)</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Q2</span>
+              <div class="py-actions"><button class="py-btn run" onclick="runPy(this)">▶ Rodar</button></div>
+            </div>
+            <textarea class="py-editor" rows="5" data-initial="print(17 // 5)&#10;print(17 % 5)&#10;print(2 ** 3)">print(17 // 5)
+print(17 % 5)
+print(2 ** 3)</textarea>
+            <pre class="py-output"></pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar resposta</button>
+          <div class="answer-box"><strong>3</strong> (divisão inteira), <strong>2</strong> (resto) e <strong>8</strong> (potência).</div>
+        </div>
+
+        <div class="card">
+          <h3>Questão 3 (Lista)</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Q3</span>
+              <div class="py-actions"><button class="py-btn run" onclick="runPy(this)">▶ Rodar</button></div>
+            </div>
+            <textarea class="py-editor" rows="5" data-initial="nums = [10, 20, 30, 40]&#10;print(nums[1])&#10;print(nums[-1])">nums = [10, 20, 30, 40]
+print(nums[1])
+print(nums[-1])</textarea>
+            <pre class="py-output"></pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar resposta</button>
+          <div class="answer-box"><strong>20</strong> (posição 1 é o 2º item!) e <strong>40</strong> (último item).</div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Condução:</strong> Peça para ela prever cada uma antes de clicar em <strong>▶ Rodar</strong>!
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide">
+      <div class="kicker">Prática Livre • Mão na Massa</div>
+      <h2>Laboratório Python (Digite do Zero!)</h2>
+      <p class="lead">Escolha um dos 3 mini-desafios à direita e escreva o código aqui no editor:</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Seu espaço livre de Python</h3>
+          <div class="py-box">
+            <div class="py-toolbar">
+              <span>Python ao vivo • Ctrl + Enter</span>
+              <div class="py-actions">
+                <button class="py-btn" onclick="resetCode(this)">↺ Limpar</button>
+                <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
+              </div>
+            </div>
+            <textarea class="py-editor" rows="10" data-initial="# Escreva seu codigo Python aqui:&#10;nota1 = 8&#10;nota2 = 9&#10;media = (nota1 + nota2) / 2&#10;print(&quot;Media:&quot;, media)"># Escreva seu codigo Python aqui:
+nota1 = 8
+nota2 = 9
+media = (nota1 + nota2) / 2
+print("Media:", media)</textarea>
+            <pre class="py-output"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>3 Mini-desafios</h3>
+          <ol>
+            <li>Crie <code class="inline">nota1</code>, <code class="inline">nota2</code> e <code class="inline">nota3</code>, calcule a média e mostre com <code class="inline">print()</code>.</li>
+            <li>Crie uma lista <code class="inline">materias</code> com 3 disciplinas do concurso e imprima a <strong>primeira</strong> (<code class="inline">[0]</code>) e a <strong>última</strong> (<code class="inline">[-1]</code>).</li>
+            <li>Provoque um erro de propósito (ex.: <code class="inline">print(true)</code> ou <code class="inline">"10" + 5</code>) para aprender a ler o nome do erro no Python.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Dica:</strong> Deixe ela digitar sozinha (mesmo errando aspas ou maiúsculas) — corrigir os 2 ou 3 primeiros erros fixa muito mais do que só assistir.
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide">
+      <div class="kicker">Fechamento • Próximos Passos</div>
+      <h2>Resumo da Aula 3 &amp; Tarefa da Semana</h2>
+      <p class="lead">Etapa 1 de Python concluída sem precisar instalar nada!</p>
+
+      <div class="grid-2">
+        <div class="card ok">
+          <h3>Checklist vencido hoje</h3>
+          <ul>
+            <li>Executar Python com <code class="inline">print()</code> no navegador / Google Colab.</li>
+            <li>Criar variáveis com <code class="inline">=</code> e identificar <code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code> e <code class="inline">bool</code> (<code class="inline">type()</code>).</li>
+            <li>Operadores <code class="inline">/</code>, <code class="inline">//</code>, <code class="inline">%</code>, <code class="inline">**</code> e diferença entre somar números e concatenar textos.</li>
+            <li>Listas <code class="inline">[ ]</code> com índice <code class="inline">0</code> e <code class="inline">-1</code> + diferenças cruciais para o R.</li>
+            <li>Lógica central da <strong>Q78 (AFRFB 2023)</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Tarefa prática da semana (20 min)</h3>
+          <ol>
+            <li>Abrir o <strong>Google Colab</strong> (<a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a>) e criar um notebook chamado <code class="inline">python_aula1</code>.</li>
+            <li>Executar <strong>5 códigos simples</strong> (misturando números, textos, booleanos e 1 lista) e escrever com <code class="inline">#</code> o porquê de cada saída.</li>
+            <li>Revisar o <strong>Slide 3 (R vs. Python)</strong> para não confundir <code class="inline">&lt;-</code>/<code class="inline">=</code>, <code class="inline">c()</code>/<code class="inline">[]</code> e índice <code class="inline">1</code>/<code class="inline">0</code>.</li>
+            <li><strong>Na Aula 4 (Python II):</strong> <code class="inline">if / elif / else</code>, <code class="inline">for</code>, <code class="inline">def</code>, tabelas simples e as questões completas de Python da RFB 2023!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Antes de encerrar:</strong> Atualizem juntas o status de <em>Python — Etapa 1</em> na planilha dela!
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>Atalhos: <code class="inline">←</code> <code class="inline">→</code> trocar slide &nbsp;•&nbsp; <code class="inline">Ctrl + Enter</code> rodar Python &nbsp;•&nbsp; <code class="inline">N</code> notas</div>
+    <div class="controls">
+      <button class="nav-btn" id="notesBtn" onclick="toggleNotes()">Notas (N)</button>
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+      <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Próximo →</button>
+    </div>
+  </footer>
+
+  <!-- Navegação e utilidades -->
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("slideCounter");
+    const progressBar = document.getElementById("progressBar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const notesBtn = document.getElementById("notesBtn");
+    let current = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = `Slide ${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+      const next = current + delta;
+      if (next >= 0 && next < slides.length) {
+        current = next;
+        render();
+      }
+    }
+
+    function toggleNotes() {
+      document.body.classList.toggle("show-notes");
+      notesBtn.classList.toggle("active-toggle", document.body.classList.contains("show-notes"));
+    }
+
+    function toggleAnswer(btn) {
+      const box = btn.nextElementSibling;
+      const shown = box.classList.toggle("shown");
+      btn.textContent = shown ? "Ocultar resposta" : "Revelar resposta";
+    }
+
+    function resetCode(btn) {
+      const box = btn.closest(".py-box");
+      const editor = box.querySelector(".py-editor");
+      const out = box.querySelector(".py-output");
+      editor.value = editor.dataset.initial;
+      out.textContent = "";
+      out.classList.remove("has-output", "is-error");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "TEXTAREA" || tag === "INPUT") {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          const runBtn = document.activeElement.closest(".py-box")?.querySelector(".py-btn.run");
+          if (runBtn) runBtn.click();
+        }
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "PageDown") changeSlide(1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") changeSlide(-1);
+      if (e.key.toLowerCase() === "n") toggleNotes();
+    });
+
+    render();
+  </script>
+
+  <!-- Motor Pyodide (executa Python real no navegador via WebAssembly) -->
+  <script>
+    const pyStatus = document.getElementById("pyStatus");
+    let pyodide = null;
+    let pyReady = false;
+    let outBuffer = [];
+    let errBuffer = [];
+
+    async function initPyodide() {
+      try {
+        pyodide = await loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.0/full/",
+          stdout: (line) => outBuffer.push(line),
+          stderr: (line) => errBuffer.push(line)
+        });
+        pyReady = true;
+        pyStatus.textContent = "● Python pronto no navegador";
+        pyStatus.className = "badge green";
+      } catch (err) {
+        pyStatus.textContent = "⚠ Falha ao carregar Python";
+        pyStatus.className = "badge red";
+        console.error("Pyodide init error:", err);
+      }
+    }
+
+    async function runPy(btn) {
+      const box = btn.closest(".py-box");
+      const editor = box.querySelector(".py-editor");
+      const out = box.querySelector(".py-output");
+
+      out.classList.add("has-output");
+      out.classList.remove("is-error");
+
+      if (!pyReady) {
+        out.textContent = "⏳ Aguarde alguns segundos, o motor Python (Pyodide) ainda está carregando...";
+        return;
+      }
+
+      btn.disabled = true;
+      const oldLabel = btn.textContent;
+      btn.textContent = "Rodando...";
+      out.textContent = "Executando...";
+
+      outBuffer = [];
+      errBuffer = [];
+      try {
+        const result = await pyodide.runPythonAsync(editor.value);
+        let text = outBuffer.join("\n");
+        if (errBuffer.length) {
+          text += (text ? "\n" : "") + errBuffer.join("\n");
+        }
+        if (!text && result !== undefined && result !== null) {
+          text = String(result);
+        }
+        out.textContent = text || "(executado sem saída impressa)";
+      } catch (err) {
+        out.classList.add("is-error");
+        out.textContent = String(err.message || err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    }
+
+    initPyodide();
+  </script>
+</body>
+</html>
