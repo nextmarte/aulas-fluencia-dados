@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula 4 — R: Qualidade de Dados, Analytics, Visualização e Projeções (Edital AFRFB)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --code-bg: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: text;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 26px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.94);
+      font-size: 14px;
+      color: var(--muted);
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left { font-weight: 600; color: var(--text); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .badge.green { background: rgba(52, 211, 153, 0.14); color: var(--success); border-color: rgba(52, 211, 153, 0.35); }
+    .badge.amber { background: rgba(251, 191, 36, 0.14); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+    .badge.red   { background: rgba(248, 113, 113, 0.14); color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+
+    .progress-wrap { width: 100%; height: 4px; background: var(--surface); }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 40px;
+      overflow-y: auto;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      animation: fadeIn 0.2s ease;
+    }
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .kicker {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: clamp(27px, 3.6vw, 42px); line-height: 1.15; margin-bottom: 12px; font-weight: 800; }
+    h2 { font-size: clamp(22px, 2.7vw, 31px); line-height: 1.2; margin-bottom: 12px; font-weight: 700; }
+    h3 { font-size: 16.5px; margin-bottom: 8px; color: var(--text); }
+
+    p.lead { font-size: 16.5px; line-height: 1.5; color: var(--muted); margin-bottom: 14px; }
+    p, li { font-size: 15px; line-height: 1.5; color: #cbd5e1; }
+    ul, ol { padding-left: 20px; }
+    li + li { margin-top: 5px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 17px;
+    }
+    .card.highlight { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--surface)); }
+    .card.ok { border-color: rgba(52, 211, 153, 0.4); background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--surface)); }
+    .card.warn { border-color: rgba(251, 191, 36, 0.4); background: linear-gradient(180deg, rgba(251, 191, 36, 0.08), var(--surface)); }
+
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 10px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Bloco interativo webR */
+    .webr-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+    .webr-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .webr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .webr-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .webr-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .webr-btn.run {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    .webr-btn.run:hover:not(:disabled) { background: #10b981; color: #052e16; }
+    .webr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    textarea.webr-editor {
+      width: 100%;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: none;
+      outline: none;
+      resize: vertical;
+      padding: 12px 14px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: block;
+      tab-size: 2;
+    }
+    textarea.webr-editor:focus {
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    pre.webr-output {
+      margin: 0;
+      padding: 10px 14px;
+      border-top: 1px dashed var(--border);
+      background: #060a14;
+      color: #34d399;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.46;
+      max-height: 195px;
+      overflow: auto;
+      white-space: pre-wrap;
+      display: none;
+    }
+    pre.webr-output.has-output { display: block; }
+    pre.webr-output.is-error { color: #fca5a5; }
+
+    .c-comment { color: #64748b; }
+    .c-op { color: #38bdf8; font-weight: 700; }
+    .c-kw { color: #f472b6; font-weight: 700; }
+    .c-fn { color: #a78bfa; }
+    .c-str { color: #34d399; }
+    .c-num { color: #fbbf24; }
+
+    code.inline {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--accent);
+    }
+
+    table.trace {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+    table.trace th, table.trace td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    table.trace th { background: var(--surface-2); color: var(--accent); }
+    table.trace td { background: var(--code-bg); color: #e2e8f0; }
+    table.trace td.mono { font-family: Consolas, monospace; }
+
+    .reveal-btn {
+      margin-top: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reveal-btn:hover { background: rgba(56, 189, 248, 0.26); }
+
+    .answer-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #d1fae5;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .answer-box.shown { display: block; }
+
+    .teacher-note {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px dashed rgba(129, 140, 248, 0.5);
+      color: #e0e7ff;
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+    body.show-notes .teacher-note { display: block; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 26px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 13.5px;
+      color: var(--muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .controls { display: flex; align-items: center; gap: 10px; }
+    button.nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    button.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.nav-btn.active-toggle { border-color: var(--accent-2); color: #c7d2fe; background: rgba(129, 140, 248, 0.16); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      main { padding: 16px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../../index.html" style="font-size:13px; margin-right:4px;">← Aulas</a>
+      <span class="badge">Aula 4 • R Interativo (webR)</span>
+      <span>Edital AFRFB • Qualidade, Analytics, Visualização &amp; Projeções</span>
+    </div>
+    <div class="topbar-right">
+      <span id="webrStatus" class="badge amber">⏳ Carregando R no navegador...</span>
+      <span id="slideCounter">Slide 1 / 12</span>
+    </div>
+  </header>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="kicker">Receita Federal (AFRFB) • 04/12/2026 (Parte 2) • Alinhado ao Conteúdo Programático</div>
+      <h1>R para o Edital AFRFB: Qualidade, Analytics, Visualização e Projeções</h1>
+      <p class="lead">Conectando a prática de <strong>R (item 7.3)</strong> diretamente aos blocos <strong>1, 2, 3 e 5 de Fluência em Dados</strong> + <strong>Estatística (2.1 e 2.4)</strong>.</p>
+
+      <div class="grid-3">
+        <div class="card highlight">
+          <span class="badge">Edital 1, 2.1 &amp; 5</span>
+          <h3 style="margin-top:8px;">1. Conceitos &amp; Qualidade</h3>
+          <p>Atributos vs. Métricas, os 4 tipos de <em>analytics</em> e as 6 dimensões de <strong>Qualidade de Dados</strong> aplicadas no R.</p>
+        </div>
+        <div class="card highlight">
+          <span class="badge">Edital 2.3–2.4 &amp; Est. 2.1/2.4</span>
+          <h3 style="margin-top:8px;">2. Descritiva &amp; Projeções</h3>
+          <p>Tendência central, dispersão, quartis (<code class="inline">quantile</code>, <code class="inline">IQR</code>), correlação (<code class="inline">cor</code>) e projeção linear (<code class="inline">lm</code> + <code class="inline">predict</code>).</p>
+        </div>
+        <div class="card ok">
+          <span class="badge green">Edital 3.1–3.2 &amp; Desafios</span>
+          <h3 style="margin-top:8px;">3. Visualização &amp; FGV</h3>
+          <p>Microsoft Fabric, bibliotecas de <strong>R, Python e JS</strong>, gramática do <code class="inline">ggplot2</code> (R4DS Cap. 1) e 2 questões FGV.</p>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Nota do professor (tecla N):</strong> Esta aula fecha a dobradinha de hoje (Aulas 3 + 4) cobrindo de forma prática os itens de Fluência em Dados do novo edital AFRFB que se cruzam diretamente com R e Estatística.
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="kicker">Edital Fluência em Dados • Itens 1.1, 1.2 e 2.1</div>
+      <h2>Atributos, Métricas e os 4 Níveis de <em>Analytics</em></h2>
+      <p class="lead">Conceitos teóricos curtos que a FGV adora transformar em questões de classificação de cenário.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Atributos (1.1) vs. Métricas (1.2)</h3>
+          <ul>
+            <li><strong>Atributo (Dimensão):</strong> característica qualitativa/categórica usada para <em>agrupar ou filtrar</em>.<br>Ex.: <code class="inline">uf</code>, <code class="inline">tributo</code>, <code class="inline">regime</code>, <code class="inline">cpf_cnpj</code>.</li>
+            <li><strong>Métrica (Medida):</strong> valor quantitativo que pode ser <em>somado, calculado ou agregado</em>.<br>Ex.: <code class="inline">valor_mil</code>, <code class="inline">multa</code>, <code class="inline">taxa_recuperacao</code>.</li>
+          </ul>
+          <p style="margin-top:10px; font-size:14px; color:var(--accent);"><strong>Ponte com a Aula 3:</strong> Em <code class="inline">aggregate(valor_mil ~ uf)</code>, à esquerda vai a <strong>métrica</strong> e à direita vai o <strong>atributo</strong>!</p>
+        </div>
+
+        <div class="card highlight">
+          <h3>Os 4 Tipos de Analytics (Item 2.1)</h3>
+          <table class="trace">
+            <thead>
+              <tr><th>Tipo</th><th>Pergunta</th><th>Exemplo RFB</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Descritiva</strong></td><td>O que aconteceu?</td><td>Total autuado por UF em 2026</td></tr>
+              <tr><td><strong>Diagnóstica</strong></td><td>Por que aconteceu?</td><td>Queda veio de 1 setor específico</td></tr>
+              <tr><td><strong>Preditiva</strong></td><td>O que vai acontecer?</td><td>Projetar arrecadação do mês 7</td></tr>
+              <tr><td><strong>Prescritiva</strong></td><td>O que devemos fazer?</td><td>Priorizar empresas com maior risco</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Dica de prova:</strong> Se o enunciado falar em "recomendar a melhor ação / otimizar decisão", é <strong>Prescritiva</strong>. Se falar apenas em "prever / estimar probabilidade futura", é <strong>Preditiva</strong>.
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="kicker">Edital Fluência em Dados • Itens 5.1 e 5.2 (Qualidade de Dados)</div>
+      <h2>As 6 Dimensões de Qualidade de Dados na Prática do R</h2>
+      <p class="lead">Antes de analisar ou treinar IA, precisamos garantir qualidade. Veja como cada dimensão aparece no código R:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Dimensões mais cobradas pela FGV</h3>
+          <table class="trace">
+            <thead>
+              <tr><th>Dimensão</th><th>Problema típico</th><th>No R</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Completude</strong></td><td>Valores ausentes</td><td class="mono">is.na()</td></tr>
+              <tr><td><strong>Unicidade</strong></td><td>Registros duplicados</td><td class="mono">duplicated()</td></tr>
+              <tr><td><strong>Validade</strong></td><td>Fora da regra/domínio</td><td class="mono">valor &gt; 0</td></tr>
+              <tr><td><strong>Consistência</strong></td><td>Conflito entre fontes</td><td>UF ≠ município</td></tr>
+              <tr><td><strong>Acurácia</strong></td><td>Reflete a realidade?</td><td>Valor bate com NF</td></tr>
+              <tr><td><strong>Atualidade</strong></td><td>Dado está em dia?</td><td>Data de atualização</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card highlight">
+          <h3>Saneamento ao vivo (Unicidade + Completude + Validade)</h3>
+          <div class="webr-box">
+            <div class="webr-toolbar">
+              <span>R interativo • Ctrl+Enter para limpar a base</span>
+              <div class="webr-actions">
+                <button class="webr-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="webr-btn run" onclick="runWebR(this)">▶ Executar R</button>
+              </div>
+            </div>
+            <textarea class="webr-editor" rows="10" data-initial='bruto <- data.frame(
+  id        = c(101, 102, 102, 103, 104, 105),
+  uf        = c("SP", "RJ", "RJ", "MG", "SP", "BA"),
+  valor_mil = c(50, 80, 80, NA, -20, 110)
+)
+# 1. Unicidade: quem e duplicata?
+duplicated(bruto)
+sem_dup <- bruto[!duplicated(bruto), ]
+
+# 2. Completude (!is.na) + 3. Validade (valor_mil > 0)
+limpo <- subset(sem_dup, !is.na(valor_mil) & valor_mil > 0)
+limpo'>bruto <- data.frame(
+  id        = c(101, 102, 102, 103, 104, 105),
+  uf        = c("SP", "RJ", "RJ", "MG", "SP", "BA"),
+  valor_mil = c(50, 80, 80, NA, -20, 110)
+)
+# 1. Unicidade: quem e duplicata?
+duplicated(bruto)
+sem_dup <- bruto[!duplicated(bruto), ]
+
+# 2. Completude (!is.na) + 3. Validade (valor_mil > 0)
+limpo <- subset(sem_dup, !is.na(valor_mil) & valor_mil > 0)
+limpo</textarea>
+            <pre class="webr-output"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Atenção:</strong> Mostre que <code>duplicated(bruto)</code> marca <code>FALSE</code> na 1ª aparição do id 102 e <code>TRUE</code> na 2ª. Por isso <code>!duplicated(bruto)</code> mantém exatamente 1 cópia!
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="kicker">Edital Estatística • Itens 2.1.3, 2.1.4 e 2.1.5</div>
+      <h2>Tendência Central, Dispersão e Posição no R</h2>
+      <p class="lead">A média sofre muito com valores extremos (<em>outliers</em>). A <strong>mediana</strong> e o <strong>IQR</strong> são resistentes!</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Funções essenciais de Estatística Descritiva</h3>
+          <ul>
+            <li><strong>Tendência central (2.1.3):</strong> <code class="inline">mean(x)</code> (média) e <code class="inline">median(x)</code> (mediana).</li>
+            <li><strong>Dispersão (2.1.4):</strong> <code class="inline">var(x)</code> (variância amostral, divide por $n-1$), <code class="inline">sd(x)</code> (desvio-padrão) e <code class="inline">IQR(x)</code> (Q3 − Q1).</li>
+            <li><strong>Posição (2.1.5):</strong> <code class="inline">quantile(x)</code> (mínimo, Q1=25%, Q2=mediana, Q3=75%, máximo).</li>
+          </ul>
+          <p style="margin-top:10px; font-size:14px; color:var(--warning);"><strong>Regra de ouro:</strong> Em rendas e valores fiscais (muito assimétricos), a <strong>mediana</strong> representa melhor o caso típico do que a média.</p>
+        </div>
+
+        <div class="card highlight">
+          <h3>Veja o efeito de 1 outlier ao vivo</h3>
+          <div class="webr-box">
+            <div class="webr-toolbar">
+              <span>R interativo • compare media vs mediana</span>
+              <div class="webr-actions">
+                <button class="webr-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="webr-btn run" onclick="runWebR(this)">▶ Executar R</button>
+              </div>
+            </div>
+            <textarea class="webr-editor" rows="9" data-initial='normal  <- c(40, 45, 50, 55, 60)
+com_out <- c(40, 45, 50, 55, 500)
+
+c(media_normal = mean(normal), mediana_normal = median(normal))
+c(media_out = mean(com_out), mediana_out = median(com_out))
+
+# Dispersao e Posicao (quartis e IQR = Q3 - Q1)
+sd(normal)
+quantile(normal)
+IQR(normal)'>normal  <- c(40, 45, 50, 55, 60)
+com_out <- c(40, 45, 50, 55, 500)
+
+c(media_normal = mean(normal), mediana_normal = median(normal))
+c(media_out = mean(com_out), mediana_out = median(com_out))
+
+# Dispersao e Posicao (quartis e IQR = Q3 - Q1)
+sd(normal)
+quantile(normal)
+IQR(normal)</textarea>
+            <pre class="webr-output"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Conexão com o Boxplot:</strong> Os 5 números de <code>quantile(normal)</code> são exatamente a base do Boxplot (que veremos no Slide 8). O tamanho da "caixa" é o <code>IQR</code> (Q3 − Q1 = 55 − 45 = 10).
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="kicker">Edital Fluência 2.3–2.4 + Estatística 2.4 (Correlação &amp; Regressão)</div>
+      <h2>Tendências, Correlação e Projeções Lineares no R</h2>
+      <p class="lead">Com 3 funções nativas do R (<code class="inline">cor</code>, <code class="inline">lm</code> e <code class="inline">predict</code>), medimos associação e fazemos projeções.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Conceitos que caem direto na prova</h3>
+          <ul>
+            <li><strong>Correlação de Pearson (<code class="inline">cor(x, y)</code>):</strong> varia de <strong>-1</strong> (negativa perfeita) a <strong>+1</strong> (positiva perfeita); 0 = sem relação linear.</li>
+            <li><strong>Pegadinha clássica:</strong> <em>Correlação NÃO implica causalidade!</em></li>
+            <li><strong>Regressão Linear Simples (<code class="inline">lm(y ~ x)</code>):</strong> ajusta a reta <code class="inline">y = a + b·x</code> (intercepto + inclinação).</li>
+            <li><strong>Projeção (<code class="inline">predict()</code>):</strong> estima <code class="inline">y</code> para um novo valor de <code class="inline">x</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Projetando arrecadação ao vivo</h3>
+          <div class="webr-box">
+            <div class="webr-toolbar">
+              <span>R interativo • mude fiscaliz = 30 para outro valor!</span>
+              <div class="webr-actions">
+                <button class="webr-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="webr-btn run" onclick="runWebR(this)">▶ Executar R</button>
+              </div>
+            </div>
+            <textarea class="webr-editor" rows="10" data-initial='serie <- data.frame(
+  mes        = 1:6,
+  fiscaliz   = c(10, 12, 15, 18, 20, 24),
+  arrecad_mi = c(22, 25, 31, 38, 41, 50)
+)
+
+# 1. Forca da relacao linear (-1 a +1)
+cor(serie$fiscaliz, serie$arrecad_mi)
+
+# 2. Ajuste da reta e coeficientes (a + b*x)
+modelo <- lm(arrecad_mi ~ fiscaliz, data = serie)
+coef(modelo)
+
+# 3. Projecao para 30 fiscalizacoes
+predict(modelo, newdata = data.frame(fiscaliz = 30))'>serie <- data.frame(
+  mes        = 1:6,
+  fiscaliz   = c(10, 12, 15, 18, 20, 24),
+  arrecad_mi = c(22, 25, 31, 38, 41, 50)
+)
+
+# 1. Forca da relacao linear (-1 a +1)
+cor(serie$fiscaliz, serie$arrecad_mi)
+
+# 2. Ajuste da reta e coeficientes (a + b*x)
+modelo <- lm(arrecad_mi ~ fiscaliz, data = serie)
+coef(modelo)
+
+# 3. Projecao para 30 fiscalizacoes
+predict(modelo, newdata = data.frame(fiscaliz = 30))</textarea>
+            <pre class="webr-output"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Lembrete da Aula 2 (Q32 RFB):</strong> O coeficiente de determinação $R^2$ é simplesmente o quadrado de <code>cor(x, y)</code> na regressão simples! Aqui <code>0.9987^2 ≈ 99.7%</code> da variação explicada.
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="kicker">Edital Fluência em Dados • Itens 3.1 e 3.2 (Quadro de Memorização!)</div>
+      <h2>Visualização de Dados: Microsoft Fabric &amp; Bibliotecas (R, Python, JS)</h2>
+      <p class="lead">Item <strong>3.2</strong> do edital cita explicitamente <em>"Bibliotecas de visualização de dados para Python, R e Javascript"</em>.</p>
+
+      <div class="grid-3">
+        <div class="card highlight">
+          <span class="badge">Linguagem R</span>
+          <h3 style="margin-top:8px;">Ecossistema R</h3>
+          <ul>
+            <li><strong><code class="inline">ggplot2</code>:</strong> estrela do R4DS (Gramática dos Gráficos em camadas).</li>
+            <li><strong><code class="inline">plotly</code>:</strong> gráficos interativos (hover/zoom).</li>
+            <li><strong><code class="inline">lattice</code>:</strong> gráficos em painéis (trellis).</li>
+            <li><strong><code class="inline">shiny</code>:</strong> painéis web interativos em R.</li>
+          </ul>
+        </div>
+
+        <div class="card ok">
+          <span class="badge green">Linguagem Python</span>
+          <h3 style="margin-top:8px;">Ecossistema Python</h3>
+          <ul>
+            <li><strong><code class="inline">matplotlib</code>:</strong> biblioteca base, controle total.</li>
+            <li><strong><code class="inline">seaborn</code>:</strong> gráficos estatísticos bonitos sobre matplotlib.</li>
+            <li><strong><code class="inline">plotly</code>:</strong> interativo para web/dashboards.</li>
+            <li><strong><code class="inline">altair</code> / <code class="inline">bokeh</code>:</strong> declarativa / interativa.</li>
+          </ul>
+        </div>
+
+        <div class="card warn">
+          <span class="badge amber">Linguagem JavaScript</span>
+          <h3 style="margin-top:8px;">Ecossistema Web (JS)</h3>
+          <ul>
+            <li><strong><code class="inline">D3.js</code>:</strong> máxima customização via SVG/DOM (queridinha de provas!).</li>
+            <li><strong><code class="inline">Chart.js</code>:</strong> simples e leve (Canvas HTML5).</li>
+            <li><strong><code class="inline">Plotly.js</code> / <code class="inline">ECharts</code>:</strong> dashboards web interativos.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <strong>Item 3.1 — Microsoft Fabric:</strong> plataforma unificada de <em>analytics</em> SaaS da Microsoft que reúne engenharia de dados (<strong>Data Factory</strong>), data warehouse/lakehouse (<strong>Synapse</strong>), armazenamento único (<strong>OneLake</strong>) e BI/visualização (<strong>Power BI</strong>) no mesmo ambiente.
+      </div>
+
+      <div class="teacher-note">
+        <strong>Pegadinha clássica FGV:</strong> Misturar bibliotecas entre linguagens (ex.: afirmar que <code>ggplot2</code> é nativa de JavaScript ou que <code>D3.js</code> é pacote de R). Esse slide vale ouro para revisão pré-prova!
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="kicker">R4DS Cap. 1 + Edital 3.2 • Visualização em R</div>
+      <h2>Como Ler um Gráfico em <code class="inline">ggplot2</code> (Gramática dos Gráficos)</h2>
+      <p class="lead">Todo gráfico no <code class="inline">ggplot2</code> é montado em <strong>3 camadas obrigatórias</strong> somadas com o sinal <code class="inline">+</code>:</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>As 3 Camadas Essenciais</h3>
+          <ol>
+            <li><strong>Dados (<code class="inline">data</code>):</strong> qual tabela será usada (<code class="inline">auditorias</code>).</li>
+            <li><strong>Mapeamento Estético (<code class="inline">aes()</code>):</strong> qual coluna vai no eixo <code class="inline">x</code>, eixo <code class="inline">y</code>, <code class="inline">color</code> ou <code class="inline">fill</code>.</li>
+            <li><strong>Geometria (<code class="inline">geom_*()</code>):</strong> qual formato visual desenhar!</li>
+          </ol>
+          <div class="code-wrap"><span class="c-fn">ggplot</span>(data = serie, <span class="c-fn">aes</span>(x = fiscaliz, y = arrecad_mi)) <span class="c-op">+</span>
+  <span class="c-fn">geom_point</span>(color = <span class="c-str">"blue"</span>) <span class="c-op">+</span>
+  <span class="c-fn">geom_smooth</span>(method = <span class="c-str">"lm"</span>) <span class="c-op">+</span>
+  <span class="c-fn">labs</span>(title = <span class="c-str">"Fiscalizações x Arrecadação"</span>)</div>
+        </div>
+
+        <div class="card">
+          <h3>Dicionário rápido de <code class="inline">geom_*()</code></h3>
+          <table class="trace">
+            <thead>
+              <tr><th>Função ggplot2</th><th>Tipo de gráfico</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">geom_point()</td><td>Dispersão (scatter plot)</td></tr>
+              <tr><td class="mono">geom_line()</td><td>Linhas (tendência / tempo)</td></tr>
+              <tr><td class="mono">geom_bar() / geom_col()</td><td>Barras / Colunas (categorias)</td></tr>
+              <tr><td class="mono">geom_histogram()</td><td>Histograma (distribuição)</td></tr>
+              <tr><td class="mono">geom_boxplot()</td><td>Boxplot (mediana, Q1, Q3, outliers)</td></tr>
+              <tr><td class="mono">facet_wrap(~ uf)</td><td>Pequenos múltiplos (1 painel por UF)</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:10px; font-size:13.5px; color:var(--warning);"><strong>Detalhe FGV:</strong> No <code class="inline">dplyr</code> encadeamos com <code class="inline">|&gt;</code>; dentro do <code class="inline">ggplot2</code> somamos camadas com <code class="inline">+</code>!</p>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Dica R4DS Cap. 1:</strong> Diferença rápida entre <code>geom_bar()</code> (conta automaticamente as ocorrências de <code>x</code>) e <code>geom_col()</code> (usa uma coluna numérica <code>y</code> já calculada).
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="kicker">Edital Estatística 2.1.2 + Fluência 3 • Escolha do Gráfico</div>
+      <h2>Qual Gráfico Usar em Cada Situação?</h2>
+      <p class="lead">A FGV costuma descrever um tipo de dado e perguntar qual visualização é a mais adequada.</p>
+
+      <div class="card">
+        <table class="trace">
+          <thead>
+            <tr><th>Objetivo da Análise</th><th>Tipo de Variável</th><th>Melhor Gráfico</th><th>Evite</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Comparar totais entre categorias (UFs, tributos)</td><td>1 categórica + 1 numérica</td><td><strong>Barras / Colunas</strong></td><td>Pizza com &gt; 5 fatias</td></tr>
+            <tr><td>Ver distribuição e assimetria de uma medida</td><td>1 numérica contínua</td><td><strong>Histograma</strong> ou <strong>Densidade</strong></td><td>Gráfico de linhas</td></tr>
+            <tr><td>Comparar mediana, quartis e <em>outliers</em> entre grupos</td><td>1 categórica + 1 numérica</td><td><strong>Boxplot</strong></td><td>Apenas média em barra</td></tr>
+            <tr><td>Mostrar evolução, <strong>tendência</strong> ou sazonalidade</td><td>Tempo (x) + numérica (y)</td><td><strong>Gráfico de Linhas</strong></td><td>Pizza / Dispersão solta</td></tr>
+            <tr><td>Investigar <strong>correlação</strong> entre duas medidas</td><td>2 numéricas</td><td><strong>Dispersão (Scatter)</strong></td><td>Barras empilhadas</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="card ok">
+          <h3>Boxplot em 1 frase</h3>
+          <p>Mostra os <strong>quartis</strong> (Q1, Mediana/Q2, Q3), a dispersão central (<strong>IQR</strong>) e destaca pontos fora da curva (<strong>outliers</strong>).</p>
+        </div>
+        <div class="card warn">
+          <h3>Histograma vs. Barras</h3>
+          <p><strong>Barras:</strong> categorias separadas (SP, RJ, MG) — há espaço entre barras. <strong>Histograma:</strong> faixas numéricas contínuas (0–10, 10–20...) — barras coladas!</p>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Revisão rápida:</strong> Pergunte à Gisele: "Se o auditor quer ver se existe relação entre <em>faturamento declarado</em> e <em>ICMS recolhido</em>, qual gráfico escolhe?" → Dispersão (<code>geom_point</code>).
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <div class="kicker">Prática Integrada no webR • Ciclo Completo</div>
+      <h2>Mini-Pipeline de Analytics: Limpar → Resumir → Projetar</h2>
+      <p class="lead">Juntando Qualidade de Dados (item 5), Estatística Descritiva (2.1) e Projeção Linear (2.4) em um único script R!</p>
+
+      <div class="card highlight">
+        <h3>Rode e experimente alterar os dados ao vivo</h3>
+        <div class="webr-box">
+          <div class="webr-toolbar">
+            <span>R interativo • Desafio: tente projetar tambem o mes = 7</span>
+            <div class="webr-actions">
+              <button class="webr-btn" onclick="resetCode(this)">↺ Resetar</button>
+              <button class="webr-btn run" onclick="runWebR(this)">▶ Executar R</button>
+            </div>
+          </div>
+          <textarea class="webr-editor" rows="12" data-initial='vendas <- data.frame(
+  mes = c(1, 2, 2, 3, 4, 5),
+  rec = c(100, 120, 120, NA, 160, 180)
+)
+
+# 1. Qualidade: remover duplicata (Unicidade) e NA (Completude)
+vendas_ok <- vendas[!duplicated(vendas) & !is.na(vendas$rec), ]
+vendas_ok
+
+# 2. Analytics Descritiva: mediana da receita limpa
+median(vendas_ok$rec)
+
+# 3. Analytics Preditiva (Projecao): prever mes 6
+m <- lm(rec ~ mes, data = vendas_ok)
+predict(m, newdata = data.frame(mes = 6))'>vendas <- data.frame(
+  mes = c(1, 2, 2, 3, 4, 5),
+  rec = c(100, 120, 120, NA, 160, 180)
+)
+
+# 1. Qualidade: remover duplicata (Unicidade) e NA (Completude)
+vendas_ok <- vendas[!duplicated(vendas) & !is.na(vendas$rec), ]
+vendas_ok
+
+# 2. Analytics Descritiva: mediana da receita limpa
+median(vendas_ok$rec)
+
+# 3. Analytics Preditiva (Projecao): prever mes 6
+m <- lm(rec ~ mes, data = vendas_ok)
+predict(m, newdata = data.frame(mes = 6))</textarea>
+          <pre class="webr-output"></pre>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Perceba a elegância:</strong> Os meses limpos são 1 (100), 2 (120), 4 (160) e 5 (180) — cresce exatamente +20 por mês! Então a projeção para o mês 6 dá <strong>200</strong> cravado, mesmo com o mês 3 faltando (<code>NA</code>).
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide">
+      <div class="kicker">Desafio Estilo FGV #1 • Edital 5.2 (Qualidade) + 7.3 (R)</div>
+      <h2>Limpeza de Dados e Dimensões de Qualidade</h2>
+      <p class="lead">Faça primeiro de cabeça, revele o gabarito e depois confirme rodando no webR!</p>
+
+      <div class="grid-2">
+        <div class="card warn">
+          <h3>Enunciado</h3>
+          <div class="code-wrap">dados <span class="c-op">&lt;-</span> <span class="c-fn">data.frame</span>(
+  cod = <span class="c-fn">c</span>(<span class="c-num">1</span>, <span class="c-num">2</span>, <span class="c-num">2</span>, <span class="c-num">3</span>, <span class="c-num">4</span>),
+  val = <span class="c-fn">c</span>(<span class="c-num">10</span>, <span class="c-num">20</span>, <span class="c-num">20</span>, <span class="c-kw">NA</span>, <span class="c-num">40</span>)
+)
+limpos <span class="c-op">&lt;-</span> dados[!<span class="c-fn">duplicated</span>(dados) &amp; !<span class="c-fn">is.na</span>(dados$val), ]
+<span class="c-fn">c</span>(linhas = <span class="c-fn">nrow</span>(limpos), soma = <span class="c-fn">sum</span>(limpos$val))</div>
+          <p style="margin-top:8px;">O código acima trata quais dimensões de qualidade e imprime qual resultado?</p>
+          <ul style="margin-top:6px;">
+            <li><strong>A)</strong> Acurácia e Atualidade • <code class="inline">4  90</code></li>
+            <li><strong>B)</strong> Unicidade e Completude • <code class="inline">3  70</code></li>
+            <li><strong>C)</strong> Unicidade e Completude • <code class="inline">4  70</code></li>
+            <li><strong>D)</strong> Consistência e Validade • <code class="inline">3  90</code></li>
+            <li><strong>E)</strong> Unicidade e Validade • <code class="inline">3  NA</code></li>
+          </ul>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar resposta</button>
+          <div class="answer-box">
+            <strong>Gabarito: B) Unicidade e Completude • <code class="inline">3  70</code></strong><br>
+            • <code class="inline">!duplicated(dados)</code> garante <strong>Unicidade</strong> (remove a 2ª linha de <code class="inline">cod=2</code>).<br>
+            • <code class="inline">!is.na(dados$val)</code> garante <strong>Completude</strong> (remove <code class="inline">cod=3</code>).<br>
+            • Sobram <strong>3 linhas</strong> (valores 10, 20 e 40) → soma = <strong>70</strong>.
+          </div>
+        </div>
+
+        <div class="card highlight">
+          <h3>Conferir ao vivo no webR</h3>
+          <div class="webr-box">
+            <div class="webr-toolbar">
+              <span>R interativo • rode para confirmar</span>
+              <div class="webr-actions">
+                <button class="webr-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="webr-btn run" onclick="runWebR(this)">▶ Executar R</button>
+              </div>
+            </div>
+            <textarea class="webr-editor" rows="9" data-initial='dados <- data.frame(
+  cod = c(1, 2, 2, 3, 4),
+  val = c(10, 20, 20, NA, 40)
+)
+limpos <- dados[!duplicated(dados) & !is.na(dados$val), ]
+limpos
+c(linhas = nrow(limpos), soma = sum(limpos$val))'>dados <- data.frame(
+  cod = c(1, 2, 2, 3, 4),
+  val = c(10, 20, 20, NA, 40)
+)
+limpos <- dados[!duplicated(dados) & !is.na(dados$val), ]
+limpos
+c(linhas = nrow(limpos), soma = sum(limpos$val))</textarea>
+            <pre class="webr-output"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Ponto de atenção:</strong> Se esquecermos o <code>!duplicated()</code>, a soma vira 90 (erro clássico de contagem dupla em relatórios fiscais!).
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide">
+      <div class="kicker">Desafio Estilo FGV #2 • Edital 3.2 (Visualização) + 2.4 (Projeção)</div>
+      <h2>Bibliotecas de Visualização + Projeção Linear</h2>
+      <p class="lead">Duas verificações rápidas no estilo direto que a FGV cobra em Fluência em Dados.</p>
+
+      <div class="grid-2">
+        <div class="card warn">
+          <h3>Questão Rápida (Item 3.2)</h3>
+          <p>Assinale a associação <strong>CORRETA</strong> entre linguagem e biblioteca de visualização de dados:</p>
+          <ul style="margin-top:8px;">
+            <li><strong>A)</strong> R → <code class="inline">D3.js</code> ; Python → <code class="inline">ggplot2</code> ; JS → <code class="inline">seaborn</code></li>
+            <li><strong>B)</strong> R → <code class="inline">seaborn</code> ; Python → <code class="inline">Chart.js</code> ; JS → <code class="inline">matplotlib</code></li>
+            <li><strong>C)</strong> R → <code class="inline">ggplot2</code> ; Python → <code class="inline">seaborn</code> ; JS → <code class="inline">D3.js</code></li>
+            <li><strong>D)</strong> R → <code class="inline">matplotlib</code> ; Python → <code class="inline">D3.js</code> ; JS → <code class="inline">lattice</code></li>
+          </ul>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar resposta</button>
+          <div class="answer-box">
+            <strong>Gabarito: C)</strong> <code class="inline">ggplot2</code> (R), <code class="inline">seaborn</code> (Python) e <code class="inline">D3.js</code> (JavaScript).
+          </div>
+        </div>
+
+        <div class="card highlight">
+          <h3>Teste de Mesa no R (<code class="inline">cor</code> + <code class="inline">lm</code> + <code class="inline">predict</code>)</h3>
+          <p style="font-size:14px;">Qual será o valor previsto para <code class="inline">x = 6</code>? Preveja antes de rodar!</p>
+          <div class="webr-box">
+            <div class="webr-toolbar">
+              <span>R interativo • correlacao perfeita e projecao</span>
+              <div class="webr-actions">
+                <button class="webr-btn" onclick="resetCode(this)">↺ Resetar</button>
+                <button class="webr-btn run" onclick="runWebR(this)">▶ Executar R</button>
+              </div>
+            </div>
+            <textarea class="webr-editor" rows="7" data-initial='df2 <- data.frame(x = c(1, 2, 3, 4), y = c(10, 20, 30, 40))
+
+# Qual a correlacao?
+cor(df2$x, df2$y)
+
+# Qual a projecao para x = 6?
+mod2 <- lm(y ~ x, data = df2)
+predict(mod2, newdata = data.frame(x = 6))'>df2 <- data.frame(x = c(1, 2, 3, 4), y = c(10, 20, 30, 40))
+
+# Qual a correlacao?
+cor(df2$x, df2$y)
+
+# Qual a projecao para x = 6?
+mod2 <- lm(y ~ x, data = df2)
+predict(mod2, newdata = data.frame(x = 6))</textarea>
+            <pre class="webr-output"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Fechamento do bloco:</strong> Como <code>y = 10 * x</code>, a correlação é exatamente <code>1</code> e a projeção para <code>x = 6</code> é <code>60</code>.
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide">
+      <div class="kicker">Fechamento da Dobradinha (Aulas 3 + 4) • Mapa do Edital</div>
+      <h2>Checklist do Edital AFRFB &amp; Próxima Etapa</h2>
+      <p class="lead">Olha quanto do novo Conteúdo Programático de <strong>Fluência em Dados</strong> já avançamos na prática:</p>
+
+      <div class="grid-2">
+        <div class="card ok">
+          <h3>Itens já trabalhados (Aulas 1 a 4)</h3>
+          <ul>
+            <li>✅ <strong>1. Conceitos:</strong> Atributos, Métricas e Transformação de dados.</li>
+            <li>✅ <strong>2. Análise de Dados:</strong> Analytics, Agrupamentos, Tendências e Projeções.</li>
+            <li>✅ <strong>3. Visualização:</strong> Microsoft Fabric + Bibliotecas (R, Python, JS) + <code class="inline">ggplot2</code>.</li>
+            <li>✅ <strong>5. Qualidade de Dados:</strong> Conceitos e as 6 Dimensões na prática.</li>
+            <li>✅ <strong>7.3. Linguagem R:</strong> base sólida completa (R4DS Caps. 1, 2, 3 e 12).</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Dever da semana &amp; Próxima Aula (Aula 5)</h3>
+          <ol>
+            <li><strong>R4DS — Cap. 1 (Visualização com <code class="inline">ggplot2</code>):</strong><br><a href="https://pt.r4ds.hadley.nz/data-visualize.html" target="_blank" rel="noopener">pt.r4ds.hadley.nz/data-visualize.html</a> (foco em <code class="inline">aes</code> e <code class="inline">geom_*</code>).</li>
+            <li><strong>R4DS — Cap. 5 (Dados organizados / Tidy Data):</strong><br><a href="https://pt.r4ds.hadley.nz/data-tidy.html" target="_blank" rel="noopener">pt.r4ds.hadley.nz/data-tidy.html</a>.</li>
+            <li><strong>Revisão relâmpago:</strong> 6 dimensões de Qualidade de Dados + tabela de bibliotecas (Slide 6).</li>
+            <li><strong>Próxima aula (Aula 5 — Edital 7.2):</strong> <strong>Python I — Do Zero</strong> (com Pyodide ao vivo nos slides!).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <strong>Visão do novo edital AFRFB para as próximas semanas:</strong> Depois de Python (7.2) e SQL (7.1), vale planejar blocos curtos sobre <strong>Git/Versionamento (6)</strong>, <strong>Governança (4)</strong>, <strong>IA Generativa &amp; Portaria RFB nº 647/2026 (13–14)</strong> e <strong>Segurança da Informação (16–19)</strong>.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>Atalhos: <code class="inline">←</code> <code class="inline">→</code> trocar slide &nbsp;•&nbsp; <code class="inline">Ctrl + Enter</code> rodar R no editor &nbsp;•&nbsp; <code class="inline">N</code> notas</div>
+    <div class="controls">
+      <button class="nav-btn" id="notesBtn" onclick="toggleNotes()">Notas (N)</button>
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+      <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Próximo →</button>
+    </div>
+  </footer>
+
+  <!-- Navegação e utilidades -->
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("slideCounter");
+    const progressBar = document.getElementById("progressBar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const notesBtn = document.getElementById("notesBtn");
+    let current = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = `Slide ${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+      const next = current + delta;
+      if (next >= 0 && next < slides.length) {
+        current = next;
+        render();
+      }
+    }
+
+    function toggleNotes() {
+      document.body.classList.toggle("show-notes");
+      notesBtn.classList.toggle("active-toggle", document.body.classList.contains("show-notes"));
+    }
+
+    function toggleAnswer(btn) {
+      const box = btn.nextElementSibling;
+      const shown = box.classList.toggle("shown");
+      btn.textContent = shown ? "Ocultar resposta" : "Revelar resposta";
+    }
+
+    function resetCode(btn) {
+      const box = btn.closest(".webr-box");
+      const editor = box.querySelector(".webr-editor");
+      const out = box.querySelector(".webr-output");
+      editor.value = editor.dataset.initial;
+      out.textContent = "";
+      out.classList.remove("has-output", "is-error");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "TEXTAREA" || tag === "INPUT") {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          const runBtn = document.activeElement.closest(".webr-box")?.querySelector(".webr-btn.run");
+          if (runBtn) runBtn.click();
+        }
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "PageDown") changeSlide(1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") changeSlide(-1);
+      if (e.key.toLowerCase() === "n") toggleNotes();
+    });
+
+    render();
+  </script>
+
+  <!-- Motor webR (executa R real no navegador via WebAssembly / PostMessage) -->
+  <script type="module">
+    import { WebR, ChannelType } from "https://webr.r-wasm.org/latest/webr.mjs";
+
+    const statusEl = document.getElementById("webrStatus");
+    let webR = null;
+    let ready = false;
+
+    async function initWebR() {
+      try {
+        webR = new WebR({ channelType: ChannelType.PostMessage });
+        await webR.init();
+        ready = true;
+        statusEl.textContent = "● R pronto no navegador";
+        statusEl.className = "badge green";
+      } catch (err) {
+        statusEl.textContent = "⚠ Falha ao carregar webR";
+        statusEl.className = "badge red";
+        console.error("webR init error:", err);
+      }
+    }
+
+    window.runWebR = async function(btn) {
+      const box = btn.closest(".webr-box");
+      const editor = box.querySelector(".webr-editor");
+      const out = box.querySelector(".webr-output");
+
+      out.classList.add("has-output");
+      out.classList.remove("is-error");
+
+      if (!ready) {
+        out.textContent = "⏳ Aguarde alguns segundos, o motor R (webR) ainda está terminando de carregar...";
+        return;
+      }
+
+      btn.disabled = true;
+      const oldLabel = btn.textContent;
+      btn.textContent = "Rodando...";
+      out.textContent = "Executando...";
+
+      const shelter = await new webR.Shelter();
+      try {
+        const res = await shelter.captureR(editor.value, {
+          withAutoprint: true,
+          captureStreams: true,
+          captureConditions: false
+        });
+        const lines = res.output
+          .filter(o => o.type === "stdout" || o.type === "stderr")
+          .map(o => o.data);
+        out.textContent = lines.length ? lines.join("\n") : "(executado sem saída impressa)";
+      } catch (err) {
+        out.classList.add("is-error");
+        out.textContent = String(err.message || err);
+      } finally {
+        await shelter.purge();
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    };
+
+    initWebR();
+  </script>
+</body>
+</html>
