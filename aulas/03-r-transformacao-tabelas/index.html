@@ -357,7 +357,7 @@
         <div class="card highlight">
           <span class="badge">15 – 40 min</span>
           <h3 style="margin-top:8px;">2. Tabelas no R</h3>
-          <p>Filtros compostos, <code class="inline">ifelse()</code>, <code class="inline">order()</code>, <code class="inline">table()</code>, <code class="inline">aggregate()</code> e <code class="inline">|&gt;</code> (ponte com <code class="inline">dplyr</code> e SQL).</p>
+          <p>Filtros compostos, <code class="inline">ifelse()</code>, <code class="inline">order()</code>, <code class="inline">table()</code>, <code class="inline">aggregate()</code> e <code class="inline">|&gt;</code> (ponte Base R × <code class="inline">dplyr</code>).</p>
         </div>
         <div class="card ok">
           <span class="badge green">40 – 60 min</span>
@@ -448,7 +448,7 @@ sum(ufs %in% c("SP", "RJ"))</textarea>
             <li><strong>Contar quantos <code class="inline">NA</code> existem:</strong> <code class="inline">sum(is.na(x))</code>.</li>
             <li><strong>Ignorar <code class="inline">NA</code> em contas:</strong> passe <code class="inline">na.rm = TRUE</code> em <code class="inline">mean()</code>, <code class="inline">sum()</code>, <code class="inline">sd()</code>, <code class="inline">max()</code>.</li>
           </ol>
-          <p style="margin-top:10px; font-size:14px;">Lembra da Q80 (SQL)? <code class="inline">NA == NA</code> dá <code class="inline">NA</code> pelo mesmo motivo que <code class="inline">NULL = NULL</code> dá <em>Desconhecido (?)</em>.</p>
+          <p style="margin-top:10px; font-size:14px;"><strong>Por quê?</strong> Se eu não sei a idade da Maria (<code class="inline">NA</code>) nem a do João (<code class="inline">NA</code>), não dá para dizer se são iguais — logo, <code class="inline">NA == NA</code> é <code class="inline">NA</code>!</p>
         </div>
 
         <div class="card highlight">
@@ -550,23 +550,22 @@ summary(auditorias)</textarea>
 
     <!-- SLIDE 5 -->
     <section class="slide">
-      <div class="kicker">Bloco 2 • Filtrando Linhas (WHERE / filter / subset)</div>
+      <div class="kicker">Bloco 2 • Filtrando Linhas (Base R × dplyr)</div>
       <h2>Filtrando Linhas com Condições Compostas</h2>
       <p class="lead">No R4DS usamos <code class="inline">filter()</code>; no Base R (que cai muito em prova) usamos <code class="inline">subset()</code> ou <code class="inline">df[condição, ]</code>.</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>Mesma ideia em 3 idiomas</h3>
-          <div class="code-wrap"><span class="c-comment"># 1. SQL</span>
-<span class="c-kw">SELECT</span> * <span class="c-kw">FROM</span> auditorias
-<span class="c-kw">WHERE</span> uf = <span class="c-str">'SP'</span> <span class="c-kw">AND</span> valor_mil &gt;= <span class="c-num">80</span>;
-
-<span class="c-comment"># 2. R4DS (dplyr)</span>
+          <h3>Mesma ideia no R4DS e no Base R</h3>
+          <div class="code-wrap"><span class="c-comment"># 1. R4DS (dplyr)</span>
 auditorias <span class="c-op">|&gt;</span>
   <span class="c-fn">filter</span>(uf == <span class="c-str">"SP"</span>, valor_mil &gt;= <span class="c-num">80</span>)
 
-<span class="c-comment"># 3. Base R</span>
-<span class="c-fn">subset</span>(auditorias, uf == <span class="c-str">"SP"</span> &amp; valor_mil &gt;= <span class="c-num">80</span>)</div>
+<span class="c-comment"># 2. Base R com subset()</span>
+<span class="c-fn">subset</span>(auditorias, uf == <span class="c-str">"SP"</span> &amp; valor_mil &gt;= <span class="c-num">80</span>)
+
+<span class="c-comment"># 3. Base R com colchetes [linha, coluna]</span>
+auditorias[auditorias$uf == <span class="c-str">"SP"</span> &amp; auditorias$valor_mil &gt;= <span class="c-num">80</span>, ]</div>
           <p style="margin-top:10px; font-size:14px;"><strong>Bônus:</strong> tanto <code class="inline">filter()</code> quanto <code class="inline">subset()</code> já descartam linhas onde a condição resulta em <code class="inline">NA</code> (enquanto <code class="inline">df[cond, ]</code> mantém linhas <code class="inline">NA</code>!).</p>
         </div>
 
@@ -738,24 +737,24 @@ sem_na[order(-sem_na$valor_mil), ]</textarea>
 
     <!-- SLIDE 8 -->
     <section class="slide">
-      <div class="kicker">Bloco 2 • Agrupando e Resumindo (GROUP BY / summarise / aggregate)</div>
+      <div class="kicker">Bloco 2 • Agrupando e Resumindo (table / aggregate / summarise)</div>
       <h2>Contagens e Resumos por Grupo</h2>
       <p class="lead">Responder perguntas como <em>"qual UF tem maior valor autuado?"</em> é o coração da Ciência de Dados.</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>Tabela de Ouro: Base R × dplyr × SQL</h3>
+          <h3>Tabela de Ouro: Base R × dplyr (R4DS)</h3>
           <table class="trace">
             <thead>
-              <tr><th>Tarefa</th><th>Base R</th><th>dplyr (R4DS)</th><th>SQL</th></tr>
+              <tr><th>Tarefa</th><th>Base R</th><th>dplyr (R4DS)</th></tr>
             </thead>
             <tbody>
-              <tr><td>Filtrar linhas</td><td class="mono">subset()</td><td class="mono">filter()</td><td class="mono">WHERE</td></tr>
-              <tr><td>Escolher colunas</td><td class="mono">df[, cols]</td><td class="mono">select()</td><td class="mono">SELECT</td></tr>
-              <tr><td>Nova coluna</td><td class="mono">df$x &lt;- ...</td><td class="mono">mutate()</td><td class="mono">AS</td></tr>
-              <tr><td>Ordenar</td><td class="mono">order()</td><td class="mono">arrange()</td><td class="mono">ORDER BY</td></tr>
-              <tr><td>Contar grupos</td><td class="mono">table()</td><td class="mono">count()</td><td class="mono">COUNT(*)</td></tr>
-              <tr><td>Resumir grupo</td><td class="mono">aggregate()</td><td class="mono">group_by |&gt; summarise</td><td class="mono">GROUP BY</td></tr>
+              <tr><td>Filtrar linhas</td><td class="mono">subset()</td><td class="mono">filter()</td></tr>
+              <tr><td>Escolher colunas</td><td class="mono">df[, cols]</td><td class="mono">select()</td></tr>
+              <tr><td>Nova coluna</td><td class="mono">df$x &lt;- ...</td><td class="mono">mutate()</td></tr>
+              <tr><td>Ordenar</td><td class="mono">order()</td><td class="mono">arrange()</td></tr>
+              <tr><td>Contar grupos</td><td class="mono">table()</td><td class="mono">count()</td></tr>
+              <tr><td>Resumir grupo</td><td class="mono">aggregate()</td><td class="mono">group_by |&gt; summarise</td></tr>
             </tbody>
           </table>
         </div>
@@ -1006,7 +1005,7 @@ aggregate(valor ~ setor, data = df, FUN = sum)</textarea>
     <section class="slide">
       <div class="kicker">Fechamento • Plano da Semana</div>
       <h2>Resumo de Hoje &amp; Próximo Passo na Trilha</h2>
-      <p class="lead">Fechamos a base sólida de manipulação de tabelas em R — agora você lê tanto Base R quanto <code class="inline">dplyr</code> e SQL!</p>
+      <p class="lead">Fechamos a base sólida de manipulação de tabelas em R — agora você lê tanto Base R quanto <code class="inline">dplyr</code> (R4DS)!</p>
 
       <div class="grid-2">
         <div class="card ok">
@@ -1015,7 +1014,7 @@ aggregate(valor ~ setor, data = df, FUN = sum)</textarea>
             <li>Operadores lógicos (<code class="inline">&amp;</code>, <code class="inline">|</code>, <code class="inline">!</code>, <code class="inline">%in%</code>) e contagem com <code class="inline">sum(condição)</code>.</li>
             <li>Tratamento de <code class="inline">NA</code>: <code class="inline">is.na()</code>, <code class="inline">sum(is.na())</code> e <code class="inline">na.rm = TRUE</code>.</li>
             <li>Fluxo completo de tabelas: <code class="inline">subset()</code>, <code class="inline">ifelse()</code>, <code class="inline">order()</code> vs <code class="inline">sort()</code>, <code class="inline">table()</code>, <code class="inline">aggregate()</code> e pipe <code class="inline">|&gt;</code>.</li>
-            <li>Ponte direta entre <strong>Base R × dplyr (R4DS) × SQL</strong>.</li>
+            <li>Ponte direta entre <strong>Base R × dplyr (R4DS)</strong>.</li>
           </ul>
         </div>
 
