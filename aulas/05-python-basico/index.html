@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aula 5 — Python I: Do Zero (Pyodide ao Vivo)</title>
+  <title>Aula 5: Python I (do zero, com Pyodide)</title>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.0/full/pyodide.js"></script>
   <style>
     :root {
@@ -341,41 +341,41 @@
     <!-- SLIDE 1 -->
     <section class="slide active">
       <div class="kicker">Encontro 5 • 11/12/2026 • Edital AFRFB: Item 7.2 (Python) • 60 min</div>
-      <h1>Python I — Começando do Zero</h1>
-      <p class="lead">Ambiente sem instalação, <code class="inline">print()</code>, variáveis, tipos, listas com índice <code class="inline">0</code> e <strong>comparação direta com R</strong> — tudo executável aqui nos slides!</p>
+      <h1>Python I: começando do zero</h1>
+      <p class="lead">Ambiente no navegador, <code class="inline">print()</code>, variáveis, tipos, listas com índice <code class="inline">0</code> e comparação direta com R. Todos os códigos rodam neste slide.</p>
 
       <div class="grid-3">
         <div class="card highlight">
           <span class="badge">00 – 15 min</span>
-          <h3 style="margin-top:10px;">1. Ambiente + R vs. Python</h3>
-          <p>Rodar <code class="inline">print()</code> sem instalar nada e mapear as diferenças de sintaxe que a FGV adora misturar.</p>
+          <h3 style="margin-top:10px;">1. Ambiente e R vs. Python</h3>
+          <p>Executar <code class="inline">print()</code> sem instalação local e listar as diferenças de sintaxe mais cobradas pela FGV.</p>
         </div>
         <div class="card blue">
           <span class="badge blue">15 – 40 min</span>
-          <h3 style="margin-top:10px;">2. Variáveis, Tipos e Listas</h3>
+          <h3 style="margin-top:10px;">2. Variáveis, tipos e listas</h3>
           <p><code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code>, <code class="inline">bool</code>, operadores (<code class="inline">//</code>, <code class="inline">%</code>, <code class="inline">**</code>) e listas com índice <code class="inline">0</code>.</p>
         </div>
         <div class="card ok">
           <span class="badge green">40 – 60 min</span>
-          <h3 style="margin-top:10px;">3. Prévia RFB 2023 + Quiz</h3>
-          <p>Desmistificar <code class="inline">range(5)</code> e <code class="inline">int(x/2)</code> da <strong>Q78 do seu PDF</strong> + 3 desafios de prever a saída.</p>
+          <h3 style="margin-top:10px;">3. Prévia da Q78 e exercícios</h3>
+          <p>Leitura de <code class="inline">range(5)</code> e <code class="inline">int(x/2)</code> na <strong>Q78 (AFRFB 2023)</strong>, seguida de 3 questões de previsão de saída.</p>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Nota do professor (N):</strong> Hoje cumprimos 100% da <strong>Etapa 1 de Python</strong> da planilha dela (ambiente, <code>print()</code>, variáveis, tipos e previsão de saída) e já abrimos caminho para listas e <code>range()</code> da Q78 do PDF!
+        <strong>Nota do professor (N):</strong> Cobre a Etapa 1 de Python da planilha (ambiente, <code>print()</code>, variáveis, tipos e previsão de saída) e introduz listas e <code>range()</code> para preparar a Q78.
       </div>
     </section>
 
     <!-- SLIDE 2 -->
     <section class="slide">
-      <div class="kicker">Checklist Python I • Abrir Ambiente e Executar</div>
-      <h2>Seu Primeiro Código Python (Zero Instalação!)</h2>
-      <p class="lead">Para estudar em casa no notebook novo, basta usar o <strong>Google Colab</strong> no navegador — e aqui na aula o Python já roda direto no slide!</p>
+      <div class="kicker">Python I • Ambiente de execução</div>
+      <h2>Primeiro código em Python</h2>
+      <p class="lead">Para treinar em casa, use o <strong>Google Colab</strong> no navegador. Durante a aula, o Python roda direto nos blocos abaixo.</p>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>Teste agora: mude o texto e aperte <code class="inline">Ctrl + Enter</code></h3>
+          <h3>Altere o texto e pressione <code class="inline">Ctrl + Enter</code></h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo • Pyodide</span>
@@ -384,38 +384,38 @@
                 <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
               </div>
             </div>
-            <textarea class="py-editor" rows="5" data-initial="print('Olá, Receita Federal!')&#10;print('Hoje começa a trilha de Python!')&#10;print(2 + 3 * 4)">print('Olá, Receita Federal!')
-print('Hoje começa a trilha de Python!')
+            <textarea class="py-editor" rows="5" data-initial="print('Olá, Receita Federal!')&#10;print('Hoje começa a trilha de Python.')&#10;print(2 + 3 * 4)">print('Olá, Receita Federal!')
+print('Hoje começa a trilha de Python.')
 print(2 + 3 * 4)</textarea>
             <pre class="py-output"></pre>
           </div>
         </div>
 
         <div class="card blue">
-          <h3>Onde praticar em casa?</h3>
+          <h3>Onde praticar fora da aula</h3>
           <ul>
-            <li><strong>Google Colab:</strong> <a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a> (entra com sua conta Google, clica em <em>Novo notebook</em> e roda com <code class="inline">Shift + Enter</code>).</li>
-            <li><strong>Aqui nos próprios slides:</strong> pode reabrir este link no navegador e testar livremente!</li>
-            <li><strong>Regra básica:</strong> texto em Python pode usar aspas simples <code class="inline">'...'</code> ou duplas <code class="inline">"..."</code>, e comentários continuam sendo <code class="inline">#</code>.</li>
+            <li><strong>Google Colab:</strong> <a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a> (faça login com conta Google, clique em <em>Novo notebook</em> e execute com <code class="inline">Shift + Enter</code>).</li>
+            <li><strong>Nestes slides:</strong> o link continua funcionando no navegador para revisar e editar os exemplos.</li>
+            <li><strong>Sintaxe básica:</strong> texto aceita aspas simples <code class="inline">'...'</code> ou duplas <code class="inline">"..."</code>; comentários usam <code class="inline">#</code>.</li>
           </ul>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Prática:</strong> Peça para ela alterar a mensagem do primeiro <code>print()</code> para o nome dela e executar. Isso já marca o 1º item do checklist de Python da planilha!
+        <strong>Prática:</strong> Peça para ela trocar o texto do primeiro <code>print()</code> pelo próprio nome e executar.
       </div>
     </section>
 
     <!-- SLIDE 3 -->
     <section class="slide">
-      <div class="kicker">Ponte com as Aulas 1 a 4 (R) • Anti-Pegadinha FGV</div>
-      <h2>Tabela-Guia: R vs. Python</h2>
-      <p class="lead">Você já aprendeu R — agora veja os <strong>5 pontos</strong> onde Python muda a sintaxe (e onde a banca tenta te confundir!):</p>
+      <div class="kicker">Ponte com as Aulas 1 a 4 (R) • Comparação de sintaxe</div>
+      <h2>R vs. Python: 6 diferenças principais</h2>
+      <p class="lead">Como você já estudou R, vale fixar os <strong>6 pontos</strong> em que a sintaxe muda e que a FGV costuma misturar nas alternativas:</p>
 
       <div class="card">
         <table class="trace">
           <thead>
-            <tr><th>Conceito</th><th>Em R (Aulas 1 e 2)</th><th>Em Python (Hoje!)</th></tr>
+            <tr><th>Conceito</th><th>Em R (Aulas 1 a 4)</th><th>Em Python</th></tr>
           </thead>
           <tbody>
             <tr><td>Atribuir variável</td><td class="mono">x &lt;- 10</td><td class="mono">x = 10</td></tr>
@@ -429,19 +429,19 @@ print(2 + 3 * 4)</textarea>
       </div>
 
       <div class="teacher-note">
-        <strong>Lembrete de prova:</strong> Comente que na Q76 (da manga) que ela já resolveu, a FGV colocou justamente <code>def</code> e <code>["manga", ...]</code> nas alternativas erradas de R! Saber essa tabela vale pontos nas duas linguagens.
+        <strong>Lembrete de prova:</strong> Na Q76 (da manga), a FGV usou justamente <code>def</code> e <code>["manga", ...]</code> nos distratores de R. Reconhecer essa diferença elimina alternativas rápido.
       </div>
     </section>
 
     <!-- SLIDE 4 -->
     <section class="slide">
-      <div class="kicker">Checklist Python I • Variáveis e print()</div>
-      <h2>1. Variáveis e Impressão com <code class="inline">print()</code></h2>
-      <p class="lead">Em Python, guardamos valores com <code class="inline">=</code>. E para mostrar resultados na tela, usamos <code class="inline">print()</code>.</p>
+      <div class="kicker">Python I • Variáveis e saída</div>
+      <h2>1. Variáveis e <code class="inline">print()</code></h2>
+      <p class="lead">Em Python, atribuímos valores com <code class="inline">=</code> e exibimos resultados na tela com <code class="inline">print()</code>.</p>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>Teste ao vivo (edite os valores!)</h3>
+          <h3>Teste no editor</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo • Ctrl + Enter</span>
@@ -450,43 +450,43 @@ print(2 + 3 * 4)</textarea>
                 <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
               </div>
             </div>
-            <textarea class="py-editor" rows="9" data-initial="nome = &quot;Gisele&quot;&#10;acertos = 8&#10;total = 10&#10;taxa = acertos / total * 100&#10;&#10;print(nome)&#10;print(&quot;Acertos:&quot;, acertos)&#10;print(f&quot;{nome} acertou {taxa}% da prova!&quot;)">nome = "Gisele"
+            <textarea class="py-editor" rows="9" data-initial="nome = &quot;Gisele&quot;&#10;acertos = 8&#10;total = 10&#10;taxa = acertos / total * 100&#10;&#10;print(nome)&#10;print(&quot;Acertos:&quot;, acertos)&#10;print(f&quot;{nome} acertou {taxa}% da prova.&quot;)">nome = "Gisele"
 acertos = 8
 total = 10
 taxa = acertos / total * 100
 
 print(nome)
 print("Acertos:", acertos)
-print(f"{nome} acertou {taxa}% da prova!")</textarea>
+print(f"{nome} acertou {taxa}% da prova.")</textarea>
             <pre class="py-output"></pre>
           </div>
         </div>
 
         <div class="card">
-          <h3>Regras de nomes (iguais ao R!)</h3>
+          <h3>Regras para nomes de variáveis</h3>
           <ul>
-            <li>Python também é <strong>case-sensitive</strong>: <code class="inline">nome</code> ≠ <code class="inline">Nome</code>.</li>
-            <li>Não pode começar com número (<code class="inline">1nota</code> dá erro) nem ter espaço (<code class="inline">nota final</code> dá erro).</li>
-            <li>Padrão recomendado: tudo minúsculo com underline (<code class="inline">nota_final</code>).</li>
-            <li><strong>f-string</strong> (<code class="inline">f"..."</code>): coloca variáveis dentro de chaves <code class="inline">{ }</code> no meio do texto.</li>
+            <li>Python diferencia maiúsculas de minúsculas (<strong>case-sensitive</strong>): <code class="inline">nome</code> ≠ <code class="inline">Nome</code>.</li>
+            <li>Não pode começar com número (<code class="inline">1nota</code>) nem conter espaço (<code class="inline">nota final</code>).</li>
+            <li>Convenção padrão: minúsculas separadas por underline (<code class="inline">nota_final</code>).</li>
+            <li><strong>f-string</strong> (<code class="inline">f"..."</code>): insere o valor das variáveis entre chaves <code class="inline">{ }</code> dentro do texto.</li>
           </ul>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Teste rápido:</strong> Peça para ela trocar <code>acertos = 8</code> para <code>acertos = 9</code> e rodar de novo.
+        <strong>Teste rápido:</strong> Peça para ela mudar <code>acertos = 8</code> para <code>acertos = 9</code> e executar novamente.
       </div>
     </section>
 
     <!-- SLIDE 5 -->
     <section class="slide">
-      <div class="kicker">Checklist Python I • Tipos de Dados</div>
-      <h2>2. Os 4 Tipos Básicos e a Função <code class="inline">type()</code></h2>
-      <p class="lead">Em Python, você não precisa declarar o tipo antes — ele descobre sozinho pelo valor que você guarda.</p>
+      <div class="kicker">Python I • Tipos de dados</div>
+      <h2>2. Os 4 tipos básicos e <code class="inline">type()</code></h2>
+      <p class="lead">Python tem tipagem dinâmica: você não precisa declarar o tipo antes, ele é definido pelo valor atribuído.</p>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>Descubra o tipo de cada valor ao vivo</h3>
+          <h3>Verifique o tipo de cada variável</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo • type()</span>
@@ -509,26 +509,26 @@ print(type(aprovada))</textarea>
         </div>
 
         <div class="card warn">
-          <span class="badge amber">Atenção na Prova</span>
-          <h3 style="margin-top:10px;">3 detalhes que derrubam iniciante</h3>
+          <span class="badge amber">Pontos de atenção</span>
+          <h3 style="margin-top:10px;">3 erros comuns em prova</h3>
           <ul>
-            <li><strong>Número entre aspas vira texto (<code class="inline">str</code>):</strong> <code class="inline">"10"</code> NÃO é igual a <code class="inline">10</code>!</li>
-            <li><strong>Decimal usa ponto:</strong> <code class="inline">8.5</code> (se escrever <code class="inline">8,5</code>, Python acha que são dois números separados!).</li>
-            <li><strong>Booleano tem só a 1ª maiúscula:</strong> <code class="inline">True</code> e <code class="inline">False</code> (<code class="inline">TRUE</code> ou <code class="inline">true</code> dão erro em Python!).</li>
+            <li><strong>Número entre aspas é texto (<code class="inline">str</code>):</strong> <code class="inline">"10"</code> não é igual a <code class="inline">10</code>.</li>
+            <li><strong>Casa decimal usa ponto:</strong> <code class="inline">8.5</code>. Com vírgula (<code class="inline">8,5</code>), o Python cria uma tupla com dois inteiros.</li>
+            <li><strong>Booleanos começam em maiúscula:</strong> <code class="inline">True</code> e <code class="inline">False</code>. Escrever <code class="inline">TRUE</code> ou <code class="inline">true</code> gera <code class="inline">NameError</code>.</li>
           </ul>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Experimento:</strong> Peça para ela trocar <code>True</code> por <code>TRUE</code> (jeito do R) e rodar para ver o <code>NameError</code> acontecer!
+        <strong>Experimento:</strong> Peça para ela trocar <code>True</code> por <code>TRUE</code> (padrão do R) e rodar para observar o <code>NameError</code>.
       </div>
     </section>
 
     <!-- SLIDE 6 -->
     <section class="slide">
-      <div class="kicker">Operadores Aritméticos • Clássicos de Concurso</div>
-      <h2>3. Contas em Python: <code class="inline">/</code> vs. <code class="inline">//</code>, <code class="inline">%</code> e <code class="inline">**</code></h2>
-      <p class="lead">Três operadores em Python merecem atenção especial porque aparecem o tempo todo em questões da FGV:</p>
+      <div class="kicker">Python I • Operadores aritméticos</div>
+      <h2>3. Operadores: <code class="inline">/</code>, <code class="inline">//</code>, <code class="inline">%</code> e <code class="inline">**</code></h2>
+      <p class="lead">Estes quatro operadores aparecem com frequência em questões de rastreamento de código da FGV:</p>
 
       <div class="grid-2">
         <div class="card">
@@ -539,15 +539,15 @@ print(type(aprovada))</textarea>
             </thead>
             <tbody>
               <tr><td class="mono">/</td><td>Divisão real (sempre <code class="inline">float</code>)</td><td class="mono">10 / 2 → 5.0</td></tr>
-              <tr><td class="mono">//</td><td>Divisão inteira (descarta decimal)</td><td class="mono">7 // 2 → 3</td></tr>
+              <tr><td class="mono">//</td><td>Divisão inteira (descarta a parte decimal)</td><td class="mono">7 // 2 → 3</td></tr>
               <tr><td class="mono">%</td><td>Resto da divisão (módulo)</td><td class="mono">7 % 2 → 1</td></tr>
-              <tr><td class="mono">**</td><td>Potência (elevado a)</td><td class="mono">2 ** 3 → 8</td></tr>
+              <tr><td class="mono">**</td><td>Potência</td><td class="mono">2 ** 3 → 8</td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="card highlight">
-          <h3>Rode e preveja os resultados</h3>
+          <h3>Preveja e execute</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo</span>
@@ -568,19 +568,19 @@ print("int(7/2)=", int(7 / 2))</textarea>
       </div>
 
       <div class="teacher-note">
-        <strong>Gancho com a Q78:</strong> Note a última linha <code>int(7 / 2)</code> — na Q78 do PDF aparece exatamente <code>int(a/2)</code>, que trunca a parte decimal virando inteiro!
+        <strong>Ligação com a Q78:</strong> Destaque <code>int(7 / 2)</code>. Na Q78 da AFRFB 2023 aparece <code>int(a/2)</code>, que descarta a parte decimal e retorna um inteiro.
       </div>
     </section>
 
     <!-- SLIDE 7 -->
     <section class="slide">
-      <div class="kicker">Pegadinha Clássica de Prova</div>
-      <h2>4. Texto vs. Número com <code class="inline">+</code> e <code class="inline">*</code></h2>
-      <p class="lead">Em Python, o mesmo símbolo <code class="inline">+</code> faz coisas totalmente diferentes dependendo do tipo do dado!</p>
+      <div class="kicker">Python I • Operações com texto e número</div>
+      <h2>4. Texto vs. número com <code class="inline">+</code> e <code class="inline">*</code></h2>
+      <p class="lead">O comportamento de <code class="inline">+</code> e <code class="inline">*</code> muda conforme o tipo dos operandos.</p>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>Teste a diferença ao vivo</h3>
+          <h3>Compare os resultados</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo</span>
@@ -589,9 +589,9 @@ print("int(7/2)=", int(7 / 2))</textarea>
                 <button class="py-btn run" onclick="runPy(this)">▶ Executar Python</button>
               </div>
             </div>
-            <textarea class="py-editor" rows="9" data-initial="print(10 + 5)              # soma numeros&#10;print(&quot;10&quot; + &quot;5&quot;)          # gruda textos!&#10;print(&quot;Oi &quot; * 3)           # repete texto!&#10;&#10;# Convertendo texto para numero antes de somar:&#10;a = &quot;10&quot;&#10;b = &quot;5&quot;&#10;print(int(a) + int(b))">print(10 + 5)              # soma numeros
-print("10" + "5")          # gruda textos!
-print("Oi " * 3)           # repete texto!
+            <textarea class="py-editor" rows="9" data-initial="print(10 + 5)              # soma numeros&#10;print(&quot;10&quot; + &quot;5&quot;)          # concatena textos&#10;print(&quot;Oi &quot; * 3)           # repete texto&#10;&#10;# Convertendo texto para numero antes de somar:&#10;a = &quot;10&quot;&#10;b = &quot;5&quot;&#10;print(int(a) + int(b))">print(10 + 5)              # soma numeros
+print("10" + "5")          # concatena textos
+print("Oi " * 3)           # repete texto
 
 # Convertendo texto para numero antes de somar:
 a = "10"
@@ -604,24 +604,24 @@ print(int(a) + int(b))</textarea>
         <div class="card">
           <h3>Conversão de tipos (<code class="inline">casting</code>)</h3>
           <ul>
-            <li><code class="inline">int("10")</code> → transforma texto em inteiro <code class="inline">10</code>.</li>
-            <li><code class="inline">float("8.5")</code> → transforma texto em decimal <code class="inline">8.5</code>.</li>
-            <li><code class="inline">str(10)</code> → transforma número em texto <code class="inline">"10"</code>.</li>
-            <li><strong>Erro famoso:</strong> tentar somar texto com número (<code class="inline">"10" + 5</code>) gera <code class="inline">TypeError</code>!</li>
+            <li><code class="inline">int("10")</code> converte texto em inteiro (<code class="inline">10</code>).</li>
+            <li><code class="inline">float("8.5")</code> converte texto em decimal (<code class="inline">8.5</code>).</li>
+            <li><code class="inline">str(10)</code> converte número em texto (<code class="inline">"10"</code>).</li>
+            <li><strong>Mistura inválida:</strong> somar texto com número (<code class="inline">"10" + 5</code>) gera <code class="inline">TypeError</code>.</li>
           </ul>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Pergunta antes de rodar:</strong> "O que vai imprimir em <code>"10" + "5"</code>?" — ajuda a fixar que aspas = texto!
+        <strong>Pergunta antes de executar:</strong> Peça para ela dizer o resultado de <code>"10" + "5"</code> antes de rodar.
       </div>
     </section>
 
     <!-- SLIDE 8 -->
     <section class="slide">
-      <div class="kicker">Ponte para Python II • Listas e Índice 0</div>
-      <h2>5. Listas <code class="inline">[ ]</code> — A Contagem Começa no <code class="inline">0</code>!</h2>
-      <p class="lead">Em Python, listas são criadas com colchetes <code class="inline">[ ]</code> e o primeiro elemento está sempre na posição <code class="inline">0</code>.</p>
+      <div class="kicker">Python I • Listas e indexação</div>
+      <h2>5. Listas <code class="inline">[ ]</code> e índice começando em <code class="inline">0</code></h2>
+      <p class="lead">Listas usam colchetes <code class="inline">[ ]</code>. O primeiro elemento fica na posição <code class="inline">0</code>, e índices negativos contam do fim para o início.</p>
 
       <div class="card">
         <div class="vec-visual">
@@ -643,14 +643,14 @@ print(int(a) + int(b))</textarea>
           <div class="vec-cell hit">
             <div class="vec-idx">Índice [3]</div>
             <div class="vec-val">"laranja"</div>
-            <div class="vec-neg">ou [-1] (último!)</div>
+            <div class="vec-neg">ou [-1] (último)</div>
           </div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>Teste posições positivas e negativas</h3>
+          <h3>Teste índices positivos e negativos</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo</span>
@@ -669,30 +669,30 @@ print("Total   :", len(frutas))</textarea>
         </div>
 
         <div class="card warn">
-          <span class="badge amber">Diferença Mortal: R vs. Python</span>
-          <h3 style="margin-top:10px;">Cuidado com o <code class="inline">-1</code>!</h3>
+          <span class="badge amber">Diferença importante: R vs. Python</span>
+          <h3 style="margin-top:10px;">O efeito do índice <code class="inline">-1</code></h3>
           <ul>
-            <li>Em <strong>Python</strong>: <code class="inline">frutas[-1]</code> pega o <strong>último item</strong> (<code class="inline">"laranja"</code>).</li>
-            <li>Em <strong>R</strong>: <code class="inline">frutas[-1]</code> <strong>remove</strong> o primeiro item!</li>
-            <li>Tamanho: em Python é <code class="inline">len(frutas)</code>; em R era <code class="inline">length(frutas)</code>.</li>
+            <li>Em <strong>Python</strong>: <code class="inline">frutas[-1]</code> retorna o <strong>último item</strong> (<code class="inline">"laranja"</code>).</li>
+            <li>Em <strong>R</strong>: <code class="inline">frutas[-1]</code> <strong>remove</strong> o primeiro item.</li>
+            <li>Tamanho da lista: <code class="inline">len(frutas)</code> em Python; <code class="inline">length(frutas)</code> em R.</li>
           </ul>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Dica:</strong> Reaproveitar as mesmas frutas da Q76 torna a comparação R vs. Python super intuitiva para ela!
+        <strong>Dica:</strong> Usar as mesmas frutas da Q76 facilita a comparação direta entre R e Python.
       </div>
     </section>
 
     <!-- SLIDE 9 -->
     <section class="slide">
-      <div class="kicker">Prévia da Q78 do Seu PDF • Auditor-Fiscal RFB 2023 (pág. 137)</div>
-      <h2>Desmistificando a Q78 de Python (Sem Assustar!)</h2>
-      <p class="lead">A Q78 do PDF tem <code class="inline">class</code> e <code class="inline">lambda</code> (veremos na Aula 6), mas a <strong>conta central</strong> dela você já consegue ler hoje!</p>
+      <div class="kicker">Prévia da Q78 • Auditor-Fiscal RFB 2023 (pág. 137)</div>
+      <h2>Lógica central da Q78 (AFRFB 2023)</h2>
+      <p class="lead">A Q78 original usa <code class="inline">class</code> e <code class="inline">lambda</code> (assunto da Aula 6), mas o cálculo que define a resposta usa apenas divisão e repetição:</p>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>A lógica da Q78 simplificada (rode ao vivo!)</h3>
+          <h3>Versão simplificada da Q78</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo • Q78 simplificada</span>
@@ -710,30 +710,30 @@ for k in range(5):
           <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar gabarito da Q78</button>
           <div class="answer-box">
             <strong>Gabarito Q78 (pág. 138): C (16)</strong>.<br>
-            Os 5 números exibidos são <code class="inline">128, 64, 32, 16, 8</code>. A questão pediu o <strong>quarto</strong> número exibido → <strong>16</strong>!
+            Os 5 números exibidos são <code class="inline">128, 64, 32, 16, 8</code>. A questão pediu o <strong>quarto</strong> número exibido: <strong>16</strong>.
           </div>
         </div>
 
         <div class="card">
-          <h3>2 conceitos novos que aparecem aqui</h3>
+          <h3>O que este trecho introduz</h3>
           <ul>
-            <li><strong><code class="inline">range(5)</code>:</strong> gera 5 repetições (<code class="inline">k = 0, 1, 2, 3, 4</code>).</li>
-            <li><strong>Indentação (espaços):</strong> em Python não há chaves <code class="inline">{ }</code> — o que está recuado com 4 espaços pertence ao <code class="inline">for</code>!</li>
-            <li><strong><code class="inline">x - int(x / 2)</code>:</strong> tira metade de <code class="inline">x</code> a cada volta (<code class="inline">128 → 64 → 32 → 16 → 8</code>).</li>
+            <li><strong><code class="inline">range(5)</code>:</strong> gera 5 iterações (<code class="inline">k = 0, 1, 2, 3, 4</code>).</li>
+            <li><strong>Indentação:</strong> Python não usa chaves <code class="inline">{ }</code>; as linhas recuadas com 4 espaços formam o bloco do <code class="inline">for</code>.</li>
+            <li><strong><code class="inline">x - int(x / 2)</code>:</strong> reduz <code class="inline">x</code> pela metade a cada passo (<code class="inline">128 → 64 → 32 → 16 → 8</code>).</li>
           </ul>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Condução:</strong> Não precisa explicar <code>__iter__</code>/<code>__next__</code> hoje — o objetivo aqui é ela perder o medo da Q78 do PDF e ver que a matemática por trás é super simples!
+        <strong>Condução:</strong> Deixe <code>__iter__</code> e <code>__next__</code> para a Aula 6. Hoje o foco é mostrar que a conta central da questão é direta.
       </div>
     </section>
 
     <!-- SLIDE 10 -->
     <section class="slide">
-      <div class="kicker">Treino de Concurso • Interpretação de Código</div>
-      <h2>Desafio: Preveja a Saída Antes de Rodar!</h2>
-      <p class="lead">Responda em voz alta o que cada bloco vai imprimir — depois clique em <strong>▶ Executar Python</strong> para conferir.</p>
+      <div class="kicker">Treino de prova • Leitura de código</div>
+      <h2>Preveja a saída antes de executar</h2>
+      <p class="lead">Diga em voz alta o que cada bloco vai imprimir e depois clique em <strong>▶ Rodar</strong> para confirmar.</p>
 
       <div class="grid-3">
         <div class="card">
@@ -782,24 +782,24 @@ print(nums[-1])</textarea>
             <pre class="py-output"></pre>
           </div>
           <button class="reveal-btn" onclick="toggleAnswer(this)">Revelar resposta</button>
-          <div class="answer-box"><strong>20</strong> (posição 1 é o 2º item!) e <strong>40</strong> (último item).</div>
+          <div class="answer-box"><strong>20</strong> (índice 1 é o 2º elemento) e <strong>40</strong> (último elemento).</div>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Condução:</strong> Peça para ela prever cada uma antes de clicar em <strong>▶ Rodar</strong>!
+        <strong>Condução:</strong> Peça para ela prever cada saída antes de clicar em <strong>▶ Rodar</strong>.
       </div>
     </section>
 
     <!-- SLIDE 11 -->
     <section class="slide">
-      <div class="kicker">Prática Livre • Mão na Massa</div>
-      <h2>Laboratório Python (Digite do Zero!)</h2>
-      <p class="lead">Escolha um dos 3 mini-desafios à direita e escreva o código aqui no editor:</p>
+      <div class="kicker">Prática • Exercícios livres</div>
+      <h2>Laboratório Python</h2>
+      <p class="lead">Escolha um dos 3 exercícios à direita e escreva o código no editor abaixo.</p>
 
       <div class="grid-2">
         <div class="card highlight">
-          <h3>Seu espaço livre de Python</h3>
+          <h3>Editor livre</h3>
           <div class="py-box">
             <div class="py-toolbar">
               <span>Python ao vivo • Ctrl + Enter</span>
@@ -818,51 +818,51 @@ print("Media:", media)</textarea>
         </div>
 
         <div class="card">
-          <h3>3 Mini-desafios</h3>
+          <h3>3 exercícios rápidos</h3>
           <ol>
-            <li>Crie <code class="inline">nota1</code>, <code class="inline">nota2</code> e <code class="inline">nota3</code>, calcule a média e mostre com <code class="inline">print()</code>.</li>
+            <li>Crie <code class="inline">nota1</code>, <code class="inline">nota2</code> e <code class="inline">nota3</code>, calcule a média e exiba com <code class="inline">print()</code>.</li>
             <li>Crie uma lista <code class="inline">materias</code> com 3 disciplinas do concurso e imprima a <strong>primeira</strong> (<code class="inline">[0]</code>) e a <strong>última</strong> (<code class="inline">[-1]</code>).</li>
-            <li>Provoque um erro de propósito (ex.: <code class="inline">print(true)</code> ou <code class="inline">"10" + 5</code>) para aprender a ler o nome do erro no Python.</li>
+            <li>Provoque um erro de propósito (ex.: <code class="inline">print(true)</code> ou <code class="inline">"10" + 5</code>) para reconhecer a mensagem de erro do Python.</li>
           </ol>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Dica:</strong> Deixe ela digitar sozinha (mesmo errando aspas ou maiúsculas) — corrigir os 2 ou 3 primeiros erros fixa muito mais do que só assistir.
+        <strong>Dica:</strong> Deixe ela digitar sozinha. Corrigir os primeiros erros de aspas ou maiúsculas fixa melhor a sintaxe.
       </div>
     </section>
 
     <!-- SLIDE 12 -->
     <section class="slide">
-      <div class="kicker">Fechamento • Próximos Passos</div>
-      <h2>Resumo da Aula 5 &amp; Tarefa da Semana</h2>
-      <p class="lead">Etapa 1 de Python concluída sem precisar instalar nada!</p>
+      <div class="kicker">Fechamento • Próximos passos</div>
+      <h2>Resumo da Aula 5 e tarefa da semana</h2>
+      <p class="lead">Base da Etapa 1 de Python concluída no navegador.</p>
 
       <div class="grid-2">
         <div class="card ok">
-          <h3>Checklist vencido hoje</h3>
+          <h3>O que vimos hoje</h3>
           <ul>
-            <li>Executar Python com <code class="inline">print()</code> no navegador / Google Colab.</li>
-            <li>Criar variáveis com <code class="inline">=</code> e identificar <code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code> e <code class="inline">bool</code> (<code class="inline">type()</code>).</li>
-            <li>Operadores <code class="inline">/</code>, <code class="inline">//</code>, <code class="inline">%</code>, <code class="inline">**</code> e diferença entre somar números e concatenar textos.</li>
-            <li>Listas <code class="inline">[ ]</code> com índice <code class="inline">0</code> e <code class="inline">-1</code> + diferenças cruciais para o R.</li>
-            <li>Lógica central da <strong>Q78 (AFRFB 2023)</strong>.</li>
+            <li>Execução de Python com <code class="inline">print()</code> no navegador e no Google Colab.</li>
+            <li>Variáveis com <code class="inline">=</code> e tipos <code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code> e <code class="inline">bool</code> (<code class="inline">type()</code>).</li>
+            <li>Operadores <code class="inline">/</code>, <code class="inline">//</code>, <code class="inline">%</code>, <code class="inline">**</code> e diferença entre soma numérica e concatenação de strings.</li>
+            <li>Listas <code class="inline">[ ]</code> com índice <code class="inline">0</code> e <code class="inline">-1</code>, comparadas com R.</li>
+            <li>Cálculo central da <strong>Q78 (AFRFB 2023)</strong>.</li>
           </ul>
         </div>
 
         <div class="card highlight">
           <h3>Tarefa prática da semana (20 min)</h3>
           <ol>
-            <li>Abrir o <strong>Google Colab</strong> (<a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a>) e criar um notebook chamado <code class="inline">python_aula1</code>.</li>
-            <li>Executar <strong>5 códigos simples</strong> (misturando números, textos, booleanos e 1 lista) e escrever com <code class="inline">#</code> o porquê de cada saída.</li>
-            <li>Revisar o <strong>Slide 3 (R vs. Python)</strong> para não confundir <code class="inline">&lt;-</code>/<code class="inline">=</code>, <code class="inline">c()</code>/<code class="inline">[]</code> e índice <code class="inline">1</code>/<code class="inline">0</code>.</li>
-            <li><strong>Na Aula 6 (Python II):</strong> <code class="inline">if / elif / else</code>, <code class="inline">for</code>, <code class="inline">def</code>, <code class="inline">lambda</code> e as questões completas de Python da RFB 2023!</li>
+            <li>Abrir o <strong>Google Colab</strong> (<a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a>) e criar o notebook <code class="inline">python_aula1</code>.</li>
+            <li>Executar <strong>5 códigos curtos</strong> (números, textos, booleanos e 1 lista) e comentar com <code class="inline">#</code> o porquê de cada saída.</li>
+            <li>Revisar o <strong>Slide 3 (R vs. Python)</strong> para fixar <code class="inline">&lt;-</code>/<code class="inline">=</code>, <code class="inline">c()</code>/<code class="inline">[]</code> e índice <code class="inline">1</code>/<code class="inline">0</code>.</li>
+            <li><strong>Aula 6 (Python II):</strong> <code class="inline">if / elif / else</code>, <code class="inline">for</code>, <code class="inline">def</code>, <code class="inline">lambda</code> e as questões completas de Python da RFB 2023.</li>
           </ol>
         </div>
       </div>
 
       <div class="teacher-note">
-        <strong>Antes de encerrar:</strong> Atualizem juntas o status de <em>Python — Etapa 1</em> na planilha dela!
+        <strong>Antes de encerrar:</strong> Atualize com ela o status de <em>Python — Etapa 1</em> na planilha.
       </div>
     </section>
   </main>
